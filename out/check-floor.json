@@ -1,7 +1,0 @@
-{
-  "name": "floor",
-  "command": "floor.py",
-  "exit_code": 0,
-  "pass": true,
-  "tail": []
-}
