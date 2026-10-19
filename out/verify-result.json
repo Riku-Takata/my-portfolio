@@ -1,0 +1,42 @@
+{
+  "sha": "",
+  "pass": false,
+  "checks": {
+    "protected": {
+      "pass": true,
+      "detail": "",
+      "items": []
+    },
+    "build": {
+      "pass": true,
+      "detail": "終了コード 0(npm run build)",
+      "items": []
+    },
+    "floor": {
+      "pass": true,
+      "detail": "終了コード 0(floor.py)",
+      "items": []
+    },
+    "secrets": {
+      "pass": true,
+      "detail": "終了コード 0(secret_scan.py)",
+      "items": []
+    },
+    "unit-tests": {
+      "pass": true,
+      "detail": "終了コード 0(npm test)",
+      "items": []
+    },
+    "new-warnings:tsc": {
+      "pass": false,
+      "detail": "結果がない(ツールの実行に失敗した)",
+      "items": []
+    },
+    "new-warnings:eslint": {
+      "pass": false,
+      "detail": "結果がない(ツールの実行に失敗した)",
+      "items": []
+    }
+  },
+  "failed_checks": ["new-warnings:tsc", "new-warnings:eslint"]
+}

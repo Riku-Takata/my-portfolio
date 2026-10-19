@@ -1,42 +1,46 @@
 ---
-import type { Article } from '../../lib/schemas';
-import { formatDate } from '../../lib/format';
+import type { Article, Profile } from '../../lib/schemas';
+import { buildArticleRows } from '../../lib/articles';
 import Section from '../common/Section.astro';
+import Badge from '../ui/Badge.astro';
 import LinkButton from '../ui/LinkButton.astro';
 
 interface Props {
-  articles: Article[];
+  zenn: Article[];
+  note: Article[];
+  links: Pick<Profile['links'], 'zenn' | 'note'>;
 }
 
-const { articles } = Astro.props;
+const { zenn, note, links } = Astro.props;
+const rows = buildArticleRows(zenn, note);
 ---
 
-<Section id="articles" label="Articles">
-  {articles.length > 0 && (
+<Section id="articles" label="Articles & Logs">
+  {rows.length > 0 && (
     <ol class="mt-4 space-y-2">
-      {articles.map((a) => (
-        <li class="flex gap-3 text-sm">
+      {rows.map((r) => (
+        <li class="flex flex-wrap items-baseline gap-3 text-sm">
+          <Badge>{r.badge}</Badge>{' '}
           <time
-            datetime={a.publishedAt}
+            datetime={r.datetime}
             class="shrink-0 text-zinc-500 dark:text-zinc-400"
           >
-            {formatDate(a.publishedAt)}
+            {r.date}
           </time>{' '}
           <a
-            href={a.url}
+            href={r.url}
             target="_blank"
             rel="noopener noreferrer"
             class="text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
           >
-            {a.title}
+            {r.title}
           </a>
         </li>
       ))}
     </ol>
   )}
-  <div class="mt-6">
-    <LinkButton href="https://zenn.dev/riku_takata">
-      Zenn の記事一覧 →
-    </LinkButton>
+  <div class="mt-6 flex flex-wrap gap-2">
+    <LinkButton href={links.zenn}>Zenn の記事一覧 →</LinkButton>
+    <LinkButton href={links.note}>note の記事一覧 →</LinkButton>
   </div>
 </Section>
