@@ -17,24 +17,15 @@ const BADGES: Record<Article['media'], string> = {
 
 // Zenn と note の記事を1つの一覧の行にする。publishedAt の新しい順、同じ時刻は zenn → note の元の順
 export function buildArticleRows(
-  zenn: Article[] = [],
-  note: Article[] = [],
+  zenn: Article[],
+  note: Article[],
 ): ArticleRow[] {
-  const zennList = Array.isArray(zenn) ? zenn : [];
-  const noteList = Array.isArray(note) ? note : [];
-  return [...zennList, ...noteList]
-    .map((a, i) => ({
-      a,
-      i,
-      ms: Number.isNaN(Date.parse(a.publishedAt))
-        ? 0
-        : Date.parse(a.publishedAt),
-    }))
+  return [...zenn, ...note]
+    .map((a, i) => ({ a, i, ms: Date.parse(a.publishedAt) }))
     .sort((x, y) => y.ms - x.ms || x.i - y.i)
     .map(({ a }) => ({
       media: a.media,
-      badge:
-        BADGES[a.media] ?? (a.media === 'zenn' ? 'Zenn / Tech' : 'note / Log'),
+      badge: BADGES[a.media],
       date: formatDate(a.publishedAt),
       datetime: a.publishedAt,
       title: a.title,

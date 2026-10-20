@@ -6,13 +6,13 @@ import Badge from '../ui/Badge.astro';
 import LinkButton from '../ui/LinkButton.astro';
 
 interface Props {
-  zenn?: Article[];
-  note?: Article[];
+  zenn: Article[];
+  note: Article[];
   links: Pick<Profile['links'], 'zenn' | 'note'>;
 }
 
-const { zenn = [], note = [], links } = Astro.props;
-const rows = buildArticleRows(zenn ?? [], note ?? []);
+const { zenn, note, links } = Astro.props;
+const rows = buildArticleRows(zenn, note);
 ---
 
 <Section id="articles" label="Articles & Logs">

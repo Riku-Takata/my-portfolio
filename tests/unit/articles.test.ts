@@ -123,11 +123,6 @@ describe('buildArticleRows', () => {
 
     const empty = buildArticleRows([], []);
     expect(empty).toEqual([]);
-
-    expect(buildArticleRows()).toEqual([]);
-    expect(buildArticleRows(undefined, undefined)).toEqual([]);
-    expect(buildArticleRows(zenn)).toHaveLength(1);
-    expect(buildArticleRows(undefined, note)).toHaveLength(1);
   });
 
   it('AC-8: 引数の配列とその要素を書き換えない', () => {
