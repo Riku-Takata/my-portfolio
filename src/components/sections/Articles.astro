@@ -1,18 +1,25 @@
 ---
 import type { Article, Profile } from '../../lib/schemas';
 import { buildArticleRows } from '../../lib/articles';
+import { loadProfile } from '../../lib/content';
 import Section from '../common/Section.astro';
 import Badge from '../ui/Badge.astro';
 import LinkButton from '../ui/LinkButton.astro';
 
 interface Props {
-  zenn: Article[];
-  note: Article[];
-  links: Pick<Profile['links'], 'zenn' | 'note'>;
+  articles?: Article[];
+  zenn?: Article[];
+  note?: Article[];
+  links?: Pick<Profile['links'], 'zenn' | 'note'>;
 }
 
-const { zenn, note, links } = Astro.props;
-const rows = buildArticleRows(zenn, note);
+const {
+  articles,
+  zenn = articles ? articles.filter((a) => a.media !== 'note') : [],
+  note = articles ? articles.filter((a) => a.media === 'note') : [],
+  links = loadProfile().links,
+} = Astro.props;
+const rows = buildArticleRows(zenn ?? [], note ?? []);
 ---
 
 <Section id="articles" label="Articles & Logs">
@@ -40,7 +47,11 @@ const rows = buildArticleRows(zenn, note);
     </ol>
   )}
   <div class="mt-6 flex flex-wrap gap-2">
-    <LinkButton href={links.zenn}>Zenn の記事一覧 →</LinkButton>
-    <LinkButton href={links.note}>note の記事一覧 →</LinkButton>
+    <LinkButton href={links?.zenn ?? loadProfile().links.zenn}>
+      Zenn の記事一覧 →
+    </LinkButton>
+    <LinkButton href={links?.note ?? loadProfile().links.note}>
+      note の記事一覧 →
+    </LinkButton>
   </div>
 </Section>
