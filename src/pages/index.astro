@@ -7,12 +7,16 @@ import ProjectsList from '../components/sections/ProjectsList.astro';
 import Timeline from '../components/sections/Timeline.astro';
 import Articles from '../components/sections/Articles.astro';
 import { fetchLatestArticles } from '../lib/zenn';
+import { fetchLatestNotes } from '../lib/note';
 import { resume } from '../content/resume';
 import { loadProfile, loadTimeline } from '../lib/content';
 
 const profile = loadProfile();
 const { nameJa, nameEn } = resume.profile;
-const articles = await fetchLatestArticles();
+const [zennArticles, noteArticles] = await Promise.all([
+  fetchLatestArticles(),
+  fetchLatestNotes(),
+]);
 ---
 <BaseLayout
   title={`${nameJa} (${nameEn}) | Portfolio`}
@@ -30,6 +34,10 @@ const articles = await fetchLatestArticles();
     />
     <ProjectsList />
     <Timeline items={loadTimeline()} />
-    <Articles articles={articles} />
+    <Articles
+      zenn={zennArticles}
+      note={noteArticles}
+      links={profile.links}
+    />
   </main>
 </BaseLayout>

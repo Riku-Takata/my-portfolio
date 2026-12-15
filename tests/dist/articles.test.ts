@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadProfile } from '../../src/lib/content';
 import { formatDate } from '../../src/lib/format';
 import { attrs, decode, readDist } from './html';
 
@@ -95,7 +96,9 @@ function isExternal(tag: string): boolean {
   );
 }
 
-const ZENN_URL = 'https://zenn.dev/riku_takata';
+const profile = loadProfile();
+const ZENN_URL = profile.links.zenn;
+const NOTE_URL = profile.links.note;
 
 function articles(): { html: string; el: El; main: El } {
   const html = readDist('index.html');
@@ -114,11 +117,17 @@ describe('dist/index.html の Articles', () => {
     expect(kids[kids.length - 1].start).toBe(el.start);
   });
 
-  it('AC-7: h2 は Articles の1つだけ', () => {
+  it('AC-11: h2 は Articles & Logs の1つだけ、列の h3 はない', () => {
     const { el } = articles();
     const h2 = byName(allElements(el.html), 'h2');
     expect(h2).toHaveLength(1);
-    expect(text(h2[0].html)).toBe('Articles');
+    expect(text(h2[0].html)).toBe('Articles & Logs');
+    const h3s = byName(allElements(el.html), 'h3');
+    const forbidden = h3s.filter((h) => {
+      const t = text(h.html);
+      return t === 'Tech Deep Dive' || t === 'Context & Log';
+    });
+    expect(forbidden).toHaveLength(0);
   });
 
   it('AC-8: Timeline があるときはその後ろにある', () => {
@@ -128,56 +137,68 @@ describe('dist/index.html の Articles', () => {
     expect(el.start).toBeGreaterThan(exp[0].start);
   });
 
-  it('AC-9, AC-10: 一覧へのリンクが最後の a である', () => {
+  it('AC-13, AC-14: 最後の2つの a が Zenn と note の一覧へのリンク', () => {
     const { el } = articles();
     const as = byName(allElements(el.html), 'a');
-    const hits = as.filter(
-      (a) =>
-        attrs(a.tag).get('href') === ZENN_URL &&
-        text(a.html) === 'Zenn の記事一覧 →',
-    );
-    expect(hits).toHaveLength(1);
-    expect(isExternal(hits[0].tag)).toBe(true);
-    expect(as[as.length - 1].start).toBe(hits[0].start);
+    expect(as.length).toBeGreaterThanOrEqual(2);
+    const [zennLink, noteLink] = as.slice(-2);
+    expect(attrs(zennLink.tag).get('href')).toBe(ZENN_URL);
+    expect(text(zennLink.html)).toBe('Zenn の記事一覧 →');
+    expect(isExternal(zennLink.tag)).toBe(true);
+
+    expect(attrs(noteLink.tag).get('href')).toBe(NOTE_URL);
+    expect(text(noteLink.html)).toBe('note の記事一覧 →');
+    expect(isExternal(noteLink.tag)).toBe(true);
+
     const ol = byName(allElements(el.html), 'ol');
     if (ol.length > 0) {
-      expect(hits[0].start).toBeGreaterThanOrEqual(ol[0].end);
+      expect(zennLink.start).toBeGreaterThanOrEqual(ol[0].end);
     }
   });
 
-  it('AC-11, AC-12: 記事の一覧', () => {
+  it('AC-15, AC-16: 記事の一覧', () => {
     const { el } = articles();
     const els = allElements(el.html);
     const ol = byName(els, 'ol');
     if (ol.length === 0) {
       expect(byName(els, 'li')).toHaveLength(0);
       expect(byName(els, 'time')).toHaveLength(0);
-      expect(byName(els, 'a')).toHaveLength(1);
+      expect(byName(els, 'a')).toHaveLength(2);
       return;
     }
     expect(ol).toHaveLength(1);
     const lis = byName(allElements(ol[0].html), 'li');
     expect(lis.length).toBeGreaterThanOrEqual(1);
-    expect(lis.length).toBeLessThanOrEqual(5);
+    const timesList: number[] = [];
     for (const li of lis) {
       const inner = allElements(li.html);
+      const badges = inner.filter((e) => {
+        const t = text(e.html);
+        return t === 'Zenn / Tech' || t === 'note / Log';
+      });
+      expect(badges).toHaveLength(1);
       const times = byName(inner, 'time');
       const as = byName(inner, 'a');
       expect(times).toHaveLength(1);
       expect(as).toHaveLength(1);
       const datetime = attrs(times[0].tag).get('datetime') ?? '';
       expect(datetime).not.toBe('');
-      expect(Number.isNaN(Date.parse(datetime))).toBe(false);
+      const ms = Date.parse(datetime);
+      expect(Number.isNaN(ms)).toBe(false);
+      timesList.push(ms);
       const timeText = text(times[0].html);
       expect(timeText).toMatch(/^\d{4}\.\d{2}\.\d{2}$/);
       expect(timeText).toBe(formatDate(datetime));
-      expect(attrs(as[0].tag).get('href') ?? '').toMatch(
-        /^https:\/\/zenn\.dev\/riku_takata\/articles\//,
-      );
       const aText = text(as[0].html);
       expect(aText).not.toBe('');
       expect(isExternal(as[0].tag)).toBe(true);
-      expect(text(li.html)).toBe(`${timeText} ${aText}`);
+      expect(badges[0].start).toBeLessThan(times[0].start);
+      expect(times[0].start).toBeLessThan(as[0].start);
+      const badgeText = text(badges[0].html);
+      expect(text(li.html)).toBe(`${badgeText} ${timeText} ${aText}`);
+    }
+    for (let i = 1; i < timesList.length; i++) {
+      expect(timesList[i]).toBeLessThanOrEqual(timesList[i - 1]);
     }
   });
 
