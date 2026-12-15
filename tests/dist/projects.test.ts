@@ -244,13 +244,9 @@ describe('dist/index.html の #projects', () => {
     expect(html).not.toContain('技術解説を読む');
   });
 
-  it('AC-14: 詳細ページがビルド結果に存在する', () => {
-    expect(
-      existsSync(path.join(distDir, 'projects/satellite-insar/index.html')),
-    ).toBe(true);
-    expect(
-      existsSync(path.join(distDir, 'projects/rag-knowledge-base/index.html')),
-    ).toBe(true);
+  it('dist/projects が存在しない', () => {
+    const dir = path.join(distDir, 'projects');
+    expect(existsSync(dir), `${dir} が存在する`).toBe(false);
   });
 });
 

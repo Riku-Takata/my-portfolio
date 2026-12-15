@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resume } from '../../src/content/resume';
-import {
-  buildCreativeWorkJsonLd,
-  buildPersonJsonLd,
-  serializeJsonLd,
-} from '../../src/lib/jsonld';
+import { buildPersonJsonLd, serializeJsonLd } from '../../src/lib/jsonld';
 import { SITE_URL } from '../../src/lib/site';
 
 describe('buildPersonJsonLd', () => {
@@ -27,27 +23,6 @@ describe('buildPersonJsonLd', () => {
       '@type': 'Organization',
       name: resume.profile.affiliation,
     });
-  });
-});
-
-describe('buildCreativeWorkJsonLd', () => {
-  const w = buildCreativeWorkJsonLd({
-    title: 'T',
-    summary: 'S',
-    period: { start: '2024-10', end: 'present' },
-  });
-  it('frontmatter の値を使う', () => {
-    expect(w['@type']).toBe('CreativeWork');
-    expect(w.name).toBe('T');
-    expect(w.description).toBe('S');
-    expect(w.dateCreated).toBe('2024-10');
-  });
-  it('author は Person のオブジェクト', () => {
-    expect(w.author).toEqual({
-      '@type': 'Person',
-      name: resume.profile.nameEn,
-    });
-    expect(w.author.name).toBe(buildPersonJsonLd().name);
   });
 });
 

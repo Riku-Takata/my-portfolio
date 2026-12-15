@@ -1,23 +1,8 @@
-import {
-  closeSync,
-  existsSync,
-  openSync,
-  readdirSync,
-  readSync,
-} from 'node:fs';
+import { closeSync, existsSync, openSync, readSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SITE_URL } from '../../src/lib/site';
 import { allFiles, distDir, htmlFiles, metas, readDist } from './html';
-
-const projectsDir = fileURLToPath(
-  new URL('../../src/content/projects/', import.meta.url),
-);
-const slugs = readdirSync(projectsDir)
-  .filter((f) => f.endsWith('.mdx'))
-  .map((f) => f.slice(0, -'.mdx'.length));
-const expected = ['index', ...slugs];
 
 function header(file: string): Buffer {
   const fd = openSync(file, 'r');
@@ -31,15 +16,13 @@ function header(file: string): Buffer {
 }
 
 describe('OGP 画像', () => {
-  it('dist/og の PNG は index と各プロジェクトだけ', () => {
-    const pngs = readdirSync(path.join(distDir, 'og'))
-      .filter((f) => f.endsWith('.png'))
-      .sort();
-    expect(pngs).toEqual(expected.map((s) => `${s}.png`).sort());
+  it('dist の PNG は og/index.png だけ', () => {
+    const pngs = allFiles().filter((file) => file.endsWith('.png')).sort();
+    expect(pngs, 'dist の PNG 一覧').toEqual(['og/index.png']);
   });
 
-  it.each(expected)('%s.png は 1200x630 の PNG', (slug) => {
-    const file = path.join(distDir, 'og', `${slug}.png`);
+  it('og/index.png は 1200x630 の PNG', () => {
+    const file = path.join(distDir, 'og/index.png');
     expect(existsSync(file), `${file} がない`).toBe(true);
     const buf = header(file);
     expect([...buf.subarray(0, 8)]).toEqual([
@@ -50,21 +33,14 @@ describe('OGP 画像', () => {
     expect(buf.readUInt32BE(20)).toBe(630);
   });
 
-  it('すべての HTML の og:image が指すファイルがある', () => {
-    const missing: string[] = [];
-    for (const file of htmlFiles()) {
-      for (const value of metas(readDist(file), 'property', 'og:image')) {
-        if (!value.startsWith(SITE_URL)) {
-          missing.push(`${file}: ${value} (SITE_URL で始まらない)`);
-          continue;
-        }
-        const p = value.slice(SITE_URL.length);
-        if (!existsSync(path.join(distDir, p))) {
-          missing.push(`${file}: ${value} (${p} がない)`);
-        }
-      }
-    }
-    expect(missing).toEqual([]);
+  it.each(htmlFiles())('%s の og:image は共通画像を指す', (file) => {
+    const images = metas(readDist(file), 'property', 'og:image');
+    const context = `${file}: og:image = ${JSON.stringify(images)}`;
+    expect(images, context).toHaveLength(1);
+    expect(images[0].startsWith(`${SITE_URL}/`), context).toBe(true);
+    const pathname = new URL(images[0]).pathname;
+    expect(pathname, context).toBe('/og/index.png');
+    expect(existsSync(path.join(distDir, pathname)), context).toBe(true);
   });
 
   it('フォント(.otf / NotoSansJP)が dist に出ていない', () => {

@@ -7,7 +7,6 @@ import {
   periodSchema,
   profileSchema,
   projectEntrySchema,
-  projectSchema,
   timelineItemSchema,
   zennArticleSchema,
   zennResponseSchema,
@@ -16,7 +15,6 @@ import { resume } from '../../src/content/resume';
 
 describe('schemas (AC-1)', () => {
   it('既存および新規スキーマがすべて export されている', () => {
-    expect(projectSchema).toBeDefined();
     expect(zennArticleSchema).toBeDefined();
     expect(zennResponseSchema).toBeDefined();
     expect(externalLinkSchema).toBeDefined();

@@ -16,11 +16,10 @@ const files = htmlFiles();
 
 describe('Header', () => {
   it('dist に必要な HTML ファイルがある', () => {
-    expect(files).toContain('index.html');
-    expect(files).toContain('404.html');
-    expect(
-      files.some((f) => f.startsWith('projects/') && f.endsWith('index.html')),
-    ).toBe(true);
+    expect([...files].sort(), 'dist の HTML 一覧').toEqual([
+      '404.html',
+      'index.html',
+    ]);
   });
 
   describe.each(files)('%s', (file) => {

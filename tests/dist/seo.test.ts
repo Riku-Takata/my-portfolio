@@ -1,16 +1,8 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SITE_URL } from '../../src/lib/site';
 import { distDir, readDist } from './html';
-
-const projectsDir = fileURLToPath(
-  new URL('../../src/content/projects/', import.meta.url),
-);
-const slugs = readdirSync(projectsDir)
-  .filter((f) => f.endsWith('.mdx'))
-  .map((f) => f.replace(/\.mdx$/, ''));
 
 function locsIn(xml: string, parent: string): string[] {
   return [
@@ -40,14 +32,10 @@ describe('sitemap', () => {
     expect(missing).toEqual([]);
   });
 
-  it('AC-2: トップページがある', () => {
-    expect(urlLocs.map((u) => u.loc)).toContain(`${SITE_URL}/`);
-  });
-
-  it.each(slugs)('AC-3: projects/%s/ がある', (slug) => {
-    expect(urlLocs.map((u) => u.loc)).toContain(
-      `${SITE_URL}/projects/${slug}/`,
-    );
+  it('全サイトマップにトップページの URL が1件だけある', () => {
+    expect(urlLocs.map((u) => u.loc), JSON.stringify(urlLocs)).toEqual([
+      `${SITE_URL}/`,
+    ]);
   });
 
   it('AC-4: /og/ を含む loc がない', () => {

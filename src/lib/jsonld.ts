@@ -1,6 +1,4 @@
-import type { z } from 'astro/zod';
 import { resume } from '../content/resume';
-import type { projectSchema } from './schemas';
 import { SITE_URL } from './site';
 
 function authorPerson() {
@@ -18,19 +16,6 @@ export function buildPersonJsonLd() {
       '@type': 'Organization' as const,
       name: resume.profile.affiliation,
     },
-  };
-}
-
-export function buildCreativeWorkJsonLd(
-  data: Pick<z.output<typeof projectSchema>, 'title' | 'summary' | 'period'>,
-) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork' as const,
-    name: data.title,
-    description: data.summary,
-    dateCreated: data.period.start,
-    author: authorPerson(),
   };
 }
 

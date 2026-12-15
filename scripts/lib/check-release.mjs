@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   PDFDict,
   PDFDocument,
@@ -7,16 +8,14 @@ import {
   PDFName,
   PDFString,
 } from 'pdf-lib';
-import { parse } from 'yaml';
-import { isSvgFresh } from './diagrams.mjs';
+import { checkFeaturedCount } from '../../src/lib/projects.ts';
 
 /**
- * @typedef {'OK' | 'FAIL' | 'WARN'} Status
+ * @typedef {'OK' | 'FAIL'} Status
  * @typedef {{ id: string, status: Status, details: string[] }} CheckResult
  */
 
 const RESUME = 'public/resume.pdf';
-const REQUIRED_H2_WORDS = ['概要', 'アーキテクチャ', '技術選定', '課題'];
 
 /**
  * ルートからの相対パスを `/` 区切りで返す。
@@ -169,142 +168,28 @@ function checkTodoContent(root) {
 
 /**
  * @param {string} root
- * @returns {string[]}
+ * @returns {Promise<CheckResult>}
  */
-function listProjectMdx(root) {
-  const dir = path.join(root, 'src/content/projects');
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter(
-      (e) =>
-        e.name.endsWith('.mdx') &&
-        (e.isFile() || (e.isSymbolicLink() && isFile(path.join(dir, e.name)))),
-    )
-    .map((e) => path.join(dir, e.name))
-    .sort();
-}
-
-/**
- * @param {string} source
- * @returns {{ ok: true, data: unknown } | { ok: false }}
- */
-function readFrontmatter(source) {
-  const text = source.startsWith(String.fromCharCode(0xfeff))
-    ? source.slice(1)
-    : source;
-  const lines = text.split(/\r?\n/);
-  const fence = /^---[ \t]*$/;
-  if (!fence.test(lines[0] ?? '')) return { ok: true, data: null };
-  const end = lines.findIndex((l, i) => i > 0 && fence.test(l));
-  if (end === -1) return { ok: false };
+async function checkFeatured(root) {
+  const id = 'featured';
+  const source = 'src/content/projects.ts';
+  const file = path.join(root, source);
   try {
-    return { ok: true, data: parse(lines.slice(1, end).join('\n')) };
-  } catch {
-    return { ok: false };
-  }
-}
-
-/**
- * @param {string} root
- * @returns {CheckResult}
- */
-function checkFeatured(root) {
-  const details = [];
-  let broken = false;
-  let count = 0;
-  for (const file of listProjectMdx(root)) {
-    const fm = readFrontmatter(readFileSync(file, 'utf8'));
-    if (!fm.ok) {
-      broken = true;
-      details.push(`${rel(root, file)} の frontmatter が読めない`);
-      continue;
+    const { projects } = await import(pathToFileURL(file).href);
+    if (!Array.isArray(projects)) {
+      throw new Error('名前付き export の projects が配列ではない');
     }
-    const d = /** @type {any} */ (fm.data);
-    if (
-      d !== null &&
-      typeof d === 'object' &&
-      !Array.isArray(d) &&
-      d.featured === true
-    )
-      count++;
+    const { count, status } = checkFeaturedCount(projects);
+    return {
+      id,
+      status,
+      details:
+        status === 'FAIL' ? [`featured が ${count} 件(2件以上が必要)`] : [],
+    };
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    throw new Error(`${source}: ${message}`, { cause });
   }
-  if (count < 2) details.push(`featured が ${count} 件(2件以上が必要)`);
-  return {
-    id: 'featured',
-    status: broken || count < 2 ? 'FAIL' : 'OK',
-    details,
-  };
-}
-
-/**
- * @param {string} root
- * @returns {CheckResult}
- */
-function checkDiagrams(root) {
-  const dir = path.join(root, 'src/assets/diagrams');
-  const names = existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true })
-        .filter(
-          (e) =>
-            e.isFile() ||
-            (e.isSymbolicLink() && isFile(path.join(dir, e.name))),
-        )
-        .map((e) => e.name)
-    : [];
-  const strip = (/** @type {string} */ ext) =>
-    new Set(
-      names.filter((n) => n.endsWith(ext)).map((n) => n.slice(0, -ext.length)),
-    );
-  const mmds = strip('.mmd');
-  const svgs = strip('.svg');
-  const details = [];
-  if (mmds.size === 0) details.push('src/assets/diagrams/ に .mmd がない');
-  for (const n of [...mmds].sort()) {
-    if (!svgs.has(n)) {
-      details.push(`${n}.mmd に対応する ${n}.svg がない`);
-    } else if (
-      !isSvgFresh(
-        readFileSync(path.join(dir, `${n}.mmd`)),
-        readFileSync(path.join(dir, `${n}.svg`), 'utf8'),
-      )
-    ) {
-      details.push(`${n}.svg が ${n}.mmd から書き出し直されていない`);
-    }
-  }
-  for (const n of [...svgs].sort()) {
-    if (!mmds.has(n)) details.push(`${n}.svg に対応する ${n}.mmd がない`);
-  }
-  return {
-    id: 'diagrams',
-    status: details.length > 0 ? 'FAIL' : 'OK',
-    details,
-  };
-}
-
-/**
- * @param {string} root
- * @returns {CheckResult}
- */
-function checkMdxHeadings(root) {
-  const details = [];
-  for (const file of listProjectMdx(root)) {
-    const h2 = readFileSync(file, 'utf8')
-      .split(/\r?\n/)
-      .filter((l) => l.startsWith('## '));
-    const missing = REQUIRED_H2_WORDS.filter(
-      (w) => !h2.some((l) => l.includes(w)),
-    );
-    if (missing.length > 0) {
-      details.push(
-        `${rel(root, file)}: ${missing.join(', ')} を含む h2 がない`,
-      );
-    }
-  }
-  return {
-    id: 'mdx-headings',
-    status: details.length > 0 ? 'WARN' : 'OK',
-    details,
-  };
 }
 
 /**
@@ -326,8 +211,6 @@ export const CHECK_IDS = [
   'resume-pdf-metadata',
   'todo-content',
   'featured',
-  'diagrams',
-  'mdx-headings',
 ];
 
 /**
@@ -375,13 +258,11 @@ export async function runChecksWithDetails(root) {
     await guard('resume-pdf-metadata', () => checkResumePdfMetadata(pdf.bytes)),
     await guard('todo-content', () => checkTodoContent(root)),
     await guard('featured', () => checkFeatured(root)),
-    await guard('diagrams', () => checkDiagrams(root)),
-    await guard('mdx-headings', () => checkMdxHeadings(root)),
   ];
 }
 
 /**
- * 項目IDをキー、状態('OK' | 'FAIL' | 'WARN')を値にした連想を返す。
+ * 項目IDをキー、状態('OK' | 'FAIL')を値にした連想を返す。
  * @param {string} root
  * @returns {Promise<Record<string, Status>>}
  */
