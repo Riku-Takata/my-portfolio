@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resume } from '../../src/content/resume';
 import * as jsonld from '../../src/lib/jsonld';
@@ -8,6 +8,7 @@ const retiredPaths = [
   'src/pages/projects/',
   'src/layouts/ProjectLayout.astro',
   'src/components/mdx/',
+  'src/content.config.ts',
   'src/content/projects/',
   'src/assets/diagrams/',
   'scripts/build-diagrams.mjs',
@@ -25,6 +26,46 @@ describe('詳細ページ廃止', () => {
     const src = new URL('../../src/', import.meta.url);
     const files = readdirSync(src, { recursive: true, encoding: 'utf8' });
     expect(files.filter((file) => file.endsWith('.mdx'))).toEqual([]);
+  });
+
+  it('詳細ページ用の依存関係と書き出しコマンドが存在しない', () => {
+    const manifest = new URL('../../package.json', import.meta.url);
+    const { dependencies, devDependencies, scripts } = JSON.parse(
+      readFileSync(manifest, 'utf8'),
+    );
+    const packages = { ...dependencies, ...devDependencies };
+
+    expect(packages).not.toHaveProperty('@astrojs/mdx');
+    expect(packages).not.toHaveProperty('@tailwindcss/typography');
+    expect(packages).not.toHaveProperty('@mermaid-js/mermaid-cli');
+    expect(scripts).not.toHaveProperty('diagrams');
+  });
+
+  it.each([
+    ['astro.config.mjs', /@astrojs\/mdx|\bshikiConfig\b/],
+    ['src/styles/global.css', /@tailwindcss\/typography|\.astro-code\b/],
+  ])('%s に詳細ページ用の設定が存在しない', (file, retired) => {
+    const source = readFileSync(
+      new URL(`../../${file}`, import.meta.url),
+      'utf8',
+    );
+    expect(source.match(retired), file).toBeNull();
+  });
+
+  it('README.md の原稿作成手順は TypeScript 原稿を案内する', () => {
+    const file = 'README.md';
+    const source = readFileSync(
+      new URL(`../../${file}`, import.meta.url),
+      'utf8',
+    );
+    const instructions = source
+      .split('## 原稿の書き方\n')[1]
+      ?.split('\n## ')[0];
+
+    for (const name of ['resume', 'projects', 'timeline']) {
+      expect(instructions, file).toContain(`src/content/${name}.ts`);
+    }
+    expect(instructions, file).not.toMatch(/\.mdx\b|Mermaid|npm run diagrams/i);
   });
 
   it('詳細ページ用のスキーマと構造化データの関数を公開しない', () => {

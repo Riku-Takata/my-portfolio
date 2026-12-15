@@ -19,7 +19,6 @@
     "check:release": "node --experimental-strip-types scripts/check-release.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.0.3",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
