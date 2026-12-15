@@ -111,9 +111,9 @@ describe('dist/index.html: timeline', () => {
     }
   });
 
-  it('id は top, about, projects, timeline, articles の順に出てくる', () => {
+  it('id は top, projects, about, timeline, articles の順に出てくる', () => {
     const { html } = page();
-    const starts = ['top', 'about', 'projects', 'timeline', 'articles'].map(
+    const starts = ['top', 'projects', 'about', 'timeline', 'articles'].map(
       (id) => {
         const els = elementsWithId(html, id);
         expect(els, id).toHaveLength(1);
@@ -169,7 +169,7 @@ describe('dist/index.html: timeline', () => {
     });
   });
 
-  it('#timeline は ol の縦線だけで装飾する', () => {
+  it('#timeline は ol に縦線レールを持つ', () => {
     const { timeline } = page();
     const ol = inner(timeline, 'ol')[0];
     const c = classes(ol.tag);
@@ -179,14 +179,6 @@ describe('dist/index.html: timeline', () => {
       'dark:border-zinc-800',
     ]) {
       expect(c).toContain(token);
-    }
-    const forbidden =
-      /^(border|border-.*|dark:border-.*|rounded.*|shadow.*|ring.*|bg-.*|dark:bg-.*)$/;
-    for (const el of allElements(timeline.html)) {
-      if (el.from === ol.from) continue;
-      for (const token of classes(el.tag)) {
-        expect(token, el.tag).not.toMatch(forbidden);
-      }
     }
   });
 });

@@ -3,6 +3,7 @@ import type { TimelineItem } from '../../lib/schemas';
 import { formatTimelinePeriod, timelineKindLabel } from '../../lib/format';
 import { linkLabel, sortLinks } from '../../lib/links';
 import Section from '../common/Section.astro';
+import Badge from '../ui/Badge.astro';
 import Github from '../icons/Github.astro';
 import Zenn from '../icons/Zenn.astro';
 import Note from '../icons/Note.astro';
@@ -24,39 +25,58 @@ const ICONS = {
 };
 ---
 
-<Section id="timeline" label="Timeline">
-  <ol class="mt-6 space-y-6 border-l border-zinc-200 pl-6 dark:border-zinc-800">
+<Section
+  id="timeline"
+  eyebrow="03 · Timeline"
+  label="Timeline"
+  description="学歴・研究・開発・登壇などの歩みを新しい順に整理しています。"
+>
+  <ol class="space-y-6 border-l border-zinc-200 pl-6 dark:border-zinc-800">
     {items.map((item) => (
-      <li>
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">
-          <time datetime={item.period.start}>
-            {formatTimelinePeriod(item.period)}
-          </time>
-          {' · '}
-          <span>{timelineKindLabel(item.kind)}</span>
-        </p>
-        <h3 class="text-base font-semibold">{item.title}</h3>
-        {item.org && (
-          <p class="text-sm text-zinc-500 dark:text-zinc-400">{item.org}</p>
-        )}
-        {item.links.length > 0 && (
-          <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {sortLinks(item.links).map((link) => {
-              const Icon = ICONS[link.media];
-              return (
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
-                >
-                  <Icon class="size-3.5" />
-                  {link.label ?? linkLabel(link.media)}
-                </a>
-              );
-            })}
-          </p>
-        )}
+      <li class="relative">
+        <span
+          aria-hidden="true"
+          class="absolute -left-[29px] top-1.5 size-2.5 rounded-full border-2 border-zinc-50 bg-indigo-600 dark:border-zinc-950 dark:bg-indigo-400"
+        ></span>
+        <div class="grid gap-1 sm:grid-cols-[12rem_1fr] sm:gap-6">
+          <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
+            <time
+              datetime={item.period.start}
+              class="font-mono text-xs font-medium text-zinc-500 tabular-nums dark:text-zinc-400"
+            >
+              {formatTimelinePeriod(item.period)}
+            </time>
+            <Badge variant="subtle">{timelineKindLabel(item.kind)}</Badge>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              {item.title}
+            </h3>
+            {item.org && (
+              <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+                {item.org}
+              </p>
+            )}
+            {item.links.length > 0 && (
+              <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium">
+                {sortLinks(item.links).map((link) => {
+                  const Icon = ICONS[link.media];
+                  return (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
+                    >
+                      <Icon class="size-3.5" />
+                      {link.label ?? linkLabel(link.media)}
+                    </a>
+                  );
+                })}
+              </p>
+            )}
+          </div>
+        </div>
       </li>
     ))}
   </ol>

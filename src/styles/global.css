@@ -23,7 +23,32 @@
   }
 }
 
-/* sticky の Header(h-14 と下の境界線)に、アンカーで飛んだ先の見出しが隠れないようにする */
+/* sticky の Header(h-16 と下の境界線)に、アンカーで飛んだ先の見出しが隠れないようにする */
 html {
-  scroll-padding-top: 4rem;
+  scroll-padding-top: 4.5rem;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hero の背景に控えめなドットグリッドと淡いトーン差を敷く（Zero-JS） */
+.hero-surface {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-zinc-400) 24%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hero-surface {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-zinc-600) 26%, transparent) 1px,
+      transparent 1px
+    );
+  }
 }
