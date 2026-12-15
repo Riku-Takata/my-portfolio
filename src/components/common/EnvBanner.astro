@@ -1,0 +1,40 @@
+---
+import type { DeployEnv } from '../../lib/env';
+
+interface Props {
+  deployEnv: Exclude<DeployEnv, 'production'>;
+  branch?: string;
+  productionUrl: string;
+}
+
+const { deployEnv, branch, productionUrl } = Astro.props;
+const label = deployEnv === 'preview' ? 'PREVIEW' : 'DEV';
+---
+
+<div
+  role="status"
+  data-env-banner={deployEnv}
+  class="border-b border-indigo-800/70 bg-indigo-950 text-xs text-indigo-100"
+>
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded border border-indigo-400/40 bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-indigo-200 uppercase">
+        {label}
+      </span>
+      {branch && (
+        <span class="font-mono text-[11px] text-indigo-200/90">{branch}</span>
+      )}
+      <span class="text-indigo-100/90">
+        開発・プレビュー環境（検索エンジン非公開 / noindex）
+      </span>
+    </div>
+    <a
+      href={productionUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-medium text-indigo-200 underline underline-offset-4 transition-colors duration-150 hover:text-zinc-50"
+    >
+      本番サイトを見る →
+    </a>
+  </div>
+</div>

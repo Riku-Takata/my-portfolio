@@ -17,7 +17,9 @@
     "test:dist": "vitest run --project dist",
     "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run build && npm run test:dist",
     "diagrams": "node scripts/build-diagrams.mjs",
-    "check:release": "node scripts/check-release.mjs"
+    "check:release": "node scripts/check-release.mjs",
+    "build:preview": "SITE_ENV=preview astro build",
+    "verify:preview": "SITE_ENV=preview VERCEL_GIT_COMMIT_REF=renewal astro build && node scripts/verify-preview-build.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.3",
