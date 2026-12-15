@@ -93,10 +93,10 @@ describe('Header', () => {
         attrs(startTags(a, 'a')[0]).get('href'),
       );
       expect(hrefs, `${file}: nav anchor hrefs`).toEqual([
-        '/#about',
         '/#projects',
-        '/#articles',
+        '/#about',
         '/#timeline',
+        '/#articles',
       ]);
     });
 
@@ -119,10 +119,10 @@ describe('Header', () => {
       ].map((m) => m[0]);
       const labels = navAnchors.map(text);
       expect(labels, `${file}: nav anchor labels`).toEqual([
-        'About',
         'Projects',
-        'Articles',
+        'About',
         'Timeline',
+        'Articles',
       ]);
     });
 
@@ -137,9 +137,7 @@ describe('Header', () => {
       expect(cls, `${file}: class must contain sticky`).toContain('sticky');
       expect(cls, `${file}: class must contain border-b`).toContain('border-b');
 
-      const prohibited = cls.filter((c) =>
-        /^shadow|^backdrop-blur|:shadow|:backdrop-blur/.test(c),
-      );
+      const prohibited = cls.filter((c) => /^shadow|:shadow/.test(c));
       expect(
         prohibited,
         `${file}: should not contain prohibited classes: ${prohibited.join(', ')}`,

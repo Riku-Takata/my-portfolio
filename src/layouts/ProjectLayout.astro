@@ -26,42 +26,59 @@ const periodText = formatPeriod(period);
   type="article"
   jsonLd={buildCreativeWorkJsonLd(project.data)}
 >
-  <main class="py-16">
-    <Container>
-      <h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
-      <time
-        datetime={period.start}
-        class="mt-2 block text-sm text-zinc-500 dark:text-zinc-400"
+  <main class="py-14 sm:py-16">
+    <Container size="narrow">
+      <a
+        href="/#projects"
+        class="inline-flex items-center gap-1 font-mono text-xs font-medium text-zinc-500 transition-colors duration-150 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-zinc-400 dark:hover:text-indigo-400"
       >
-        {periodText}
-      </time>
-      <p class="mt-4 text-base leading-7">{summary}</p>
-      <div class="mt-4 flex flex-wrap gap-1.5">
-        {tech.map((t) => (
-          <Badge>{t}</Badge>
-        ))}
-      </div>
-      {(links?.demo || links?.github) && (
-        <div class="mt-4 flex flex-wrap gap-2">
-          {links?.demo && (
-            <LinkButton href={links.demo}>
-              {'Live Demo'}
-              <ExternalLink />
-            </LinkButton>
-          )}
-          {links?.github && (
-            <LinkButton href={links.github}>
-              {'GitHub Code'}
-              <ExternalLink />
-            </LinkButton>
-          )}
+        ← Projects 一覧
+      </a>
+
+      <header class="mt-6 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
+        <time
+          datetime={period.start}
+          class="font-mono text-xs font-medium text-indigo-600 dark:text-indigo-400"
+        >
+          {periodText}
+        </time>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+          {title}
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
+          {summary}
+        </p>
+        <div class="mt-5 flex flex-wrap gap-1.5">
+          {tech.map((t) => (
+            <Badge>{t}</Badge>
+          ))}
         </div>
-      )}
-      <div class="prose prose-zinc dark:prose-invert mt-12 max-w-none">
+        {(links?.demo || links?.github) && (
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            {links?.demo && (
+              <LinkButton href={links.demo} variant="primary">
+                {'Live Demo'}
+                <ExternalLink />
+              </LinkButton>
+            )}
+            {links?.github && (
+              <LinkButton href={links.github} variant="secondary">
+                {'GitHub Code'}
+                <ExternalLink />
+              </LinkButton>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div class="prose prose-zinc dark:prose-invert mt-10 max-w-none">
         <slot />
       </div>
-      <div class="mt-12">
-        <LinkButton href="/#projects">← Featured Projects へ戻る</LinkButton>
+
+      <div class="mt-14 border-t border-zinc-200/80 pt-8 dark:border-zinc-800/80">
+        <LinkButton href="/#projects" variant="secondary">
+          ← Featured Projects へ戻る
+        </LinkButton>
       </div>
     </Container>
   </main>

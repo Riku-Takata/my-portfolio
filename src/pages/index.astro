@@ -2,16 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildPersonJsonLd } from '../lib/jsonld';
 import Hero from '../components/sections/Hero.astro';
-import About from '../components/sections/About.astro';
 import ProjectsList from '../components/sections/ProjectsList.astro';
+import About from '../components/sections/About.astro';
 import Timeline from '../components/sections/Timeline.astro';
 import Articles from '../components/sections/Articles.astro';
 import { fetchLatestArticles } from '../lib/zenn';
 import { fetchLatestNotes } from '../lib/note';
 import { resume } from '../content/resume';
-import { loadProfile, loadTimeline } from '../lib/content';
+import {
+  loadFeaturedProjects,
+  loadProfile,
+  loadTimeline,
+} from '../lib/content';
 
 const profile = loadProfile();
+const featuredProjects = loadFeaturedProjects();
+const timelineItems = loadTimeline();
 const { nameJa, nameEn } = resume.profile;
 const [zennArticles, noteArticles] = await Promise.all([
   fetchLatestArticles(),
@@ -25,15 +31,23 @@ const [zennArticles, noteArticles] = await Promise.all([
   type="website"
   jsonLd={buildPersonJsonLd()}
 >
-  <main class="pb-16">
-    <Hero profile={profile} />
+  <main>
+    <Hero
+      profile={profile}
+      counts={{
+        projects: featuredProjects.length,
+        domains: resume.domains.length,
+        timeline: timelineItems.length,
+        articles: zennArticles.length + noteArticles.length,
+      }}
+    />
+    <ProjectsList />
     <About
       domains={resume.domains}
       mediaPolicy={resume.mediaPolicy}
       links={profile.links}
     />
-    <ProjectsList />
-    <Timeline items={loadTimeline()} />
+    <Timeline items={timelineItems} />
     <Articles
       zenn={zennArticles}
       note={noteArticles}

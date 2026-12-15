@@ -15,15 +15,23 @@ const { zenn, note, links } = Astro.props;
 const rows = buildArticleRows(zenn, note);
 ---
 
-<Section id="articles" label="Articles & Logs">
-  {rows.length > 0 && (
-    <ol class="mt-4 space-y-2">
+<Section
+  id="articles"
+  eyebrow="04 · Articles & Logs"
+  label="Articles & Logs"
+  description="Zenn の技術解説と note の開発・設計ログを新しい順にまとめています。"
+  muted
+>
+  {rows.length > 0 ? (
+    <ol class="divide-y divide-zinc-200/80 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-2xs dark:divide-zinc-800/80 dark:border-zinc-800 dark:bg-zinc-900/70">
       {rows.map((r) => (
-        <li class="flex flex-wrap items-baseline gap-3 text-sm">
-          <Badge>{r.badge}</Badge>{' '}
+        <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 px-5 py-4 text-sm transition-colors duration-150 hover:bg-zinc-50 sm:flex-nowrap sm:items-center dark:hover:bg-zinc-800/50">
+          <Badge variant={r.media === 'zenn' ? 'accent' : 'default'}>
+            {r.badge}
+          </Badge>{' '}
           <time
             datetime={r.datetime}
-            class="shrink-0 text-zinc-500 dark:text-zinc-400"
+            class="shrink-0 font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400"
           >
             {r.date}
           </time>{' '}
@@ -31,16 +39,24 @@ const rows = buildArticleRows(zenn, note);
             href={r.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
+            class="min-w-0 flex-1 font-medium text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
           >
             {r.title}
           </a>
         </li>
       ))}
     </ol>
+  ) : (
+    <div class="rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-6 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
+      最新の記事一覧は Zenn・note の各ページからご覧いただけます。
+    </div>
   )}
-  <div class="mt-6 flex flex-wrap gap-2">
-    <LinkButton href={links.zenn}>Zenn の記事一覧 →</LinkButton>
-    <LinkButton href={links.note}>note の記事一覧 →</LinkButton>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <LinkButton href={links.zenn} variant="secondary">
+      Zenn の記事一覧 →
+    </LinkButton>
+    <LinkButton href={links.note} variant="secondary">
+      note の記事一覧 →
+    </LinkButton>
   </div>
 </Section>

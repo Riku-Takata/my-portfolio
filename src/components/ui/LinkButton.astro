@@ -1,17 +1,27 @@
 ---
 interface Props {
   href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
 }
 
-const { href } = Astro.props;
+const { href, variant = 'secondary' } = Astro.props;
 const isExternal = /^https?:\/\//.test(href);
+
+const styles = {
+  primary:
+    'border-zinc-900 bg-zinc-900 text-white shadow-xs hover:bg-zinc-800 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white',
+  secondary:
+    'border-zinc-200 bg-white text-zinc-800 shadow-2xs hover:border-indigo-300 hover:text-indigo-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-indigo-500/60 dark:hover:text-indigo-300',
+  ghost:
+    'border-transparent bg-transparent text-indigo-600 hover:bg-indigo-50/70 dark:text-indigo-400 dark:hover:bg-indigo-950/40',
+}[variant];
 ---
 
 <a
   href={href}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener noreferrer' : undefined}
-  class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-1.5 text-sm text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-800 dark:text-indigo-400"
+  class={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${styles}`}
 >
   <slot />
 </a>

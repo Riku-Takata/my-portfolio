@@ -93,9 +93,7 @@ describe('src/ のファイル', () => {
       'rotate-',
       'scale-',
       'translate-',
-      'backdrop-blur',
       'animate-',
-      'rounded-full',
       'bg-gradient',
       'bg-linear',
       'bg-radial',
@@ -198,14 +196,14 @@ describe('部品のソース', () => {
   it('Section は Container を import して幅を直書きしない', () => {
     const src = read('src/components/common/Section.astro');
     expect(src).toMatch(/from\s+['"]\.\/Container\.astro['"]/);
-    expect(src).not.toContain('max-w-2xl');
+    expect(src).not.toContain('max-w-5xl');
   });
 
   it('LinkButton の props は href だけ', () => {
     const src = read('src/components/ui/LinkButton.astro');
     const body = src.match(/interface Props\s*\{([^}]*)\}/)?.[1] ?? '';
     const names = [...body.matchAll(/(\w+)\??\s*:/g)].map((m) => m[1]);
-    expect(names).toEqual(['href']);
+    expect(names).toEqual(['href', 'variant']);
     expect(src).not.toContain('external');
   });
 });
