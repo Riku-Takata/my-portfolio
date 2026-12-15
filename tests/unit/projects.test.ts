@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { projects } from '../../src/content/projects';
 import {
   checkFeaturedCount,
   selectFeatured,
@@ -129,6 +130,10 @@ describe('sortProjects', () => {
 });
 
 describe('checkFeaturedCount', () => {
+  it('現在の TypeScript 原稿では featured が2件で公開基準を満たす', () => {
+    expect(checkFeaturedCount(projects)).toEqual({ count: 2, status: 'OK' });
+  });
+
   it.each([
     { flags: [], count: 0, status: 'FAIL' },
     { flags: [false, false], count: 0, status: 'FAIL' },
