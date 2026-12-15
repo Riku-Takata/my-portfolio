@@ -156,7 +156,9 @@ function checkTodoContent(root) {
   for (const { f, r } of entries) {
     const lines = readFileSync(f, 'utf8').split(/\r?\n/);
     lines.forEach((line, i) => {
-      if (line.includes('TODO(content)')) details.push(`${r}:${i + 1}`);
+      if (line.includes('TODO(content)')) {
+        details.push(`${r}:${i + 1} TODO(content)`);
+      }
     });
   }
   return {

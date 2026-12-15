@@ -239,6 +239,7 @@ describe('check-release', () => {
     const results: Result[] = await runChecksWithDetails(root);
     expect(statusOf(results, 'todo-content')).toBe('FAIL');
     const details = results.find((r) => r.id === 'todo-content')!.details;
+    expect(details).toContain('src/lib/x.ts:2 TODO(content)');
     expect(details.filter((d) => d.startsWith('src/lib/x.ts:2'))).toHaveLength(
       1,
     );
