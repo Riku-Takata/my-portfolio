@@ -15,7 +15,6 @@ interface El {
   html: string;
 }
 
-// 受け入れ基準の「テキスト」と同じく、連続する空白を1つにまとめて trim する
 function norm(s: string): string {
   return s.replace(/\s+/g, ' ').trim();
 }
@@ -70,7 +69,6 @@ function byName(els: El[], name: string): El[] {
   return els.filter((e) => new RegExp(`^<${name}(?=[\\s>/])`, 'i').test(e.tag));
 }
 
-// el の直接の子要素
 function children(el: El): El[] {
   const inner = el.html;
   const out: El[] = [];
@@ -109,15 +107,15 @@ function articles(): { html: string; el: El; main: El } {
   return { html, el: found[0], main: mains[0] };
 }
 
-describe('dist/index.html の Articles', () => {
-  it('AC-6: main の最後の子要素の section である', () => {
+describe('dist/index.html の Articles（サムネイルカード形式）', () => {
+  it('main の最後の子要素の section である', () => {
     const { el, main } = articles();
     expect(el.tag).toMatch(/^<section(?=[\s>/])/i);
     const kids = children(main);
     expect(kids[kids.length - 1].start).toBe(el.start);
   });
 
-  it('AC-11: h2 は Articles & Logs の1つだけ、列の h3 はない', () => {
+  it('h2 は Articles & Logs の1つだけ、旧2列見出しはない', () => {
     const { el } = articles();
     const h2 = byName(allElements(el.html), 'h2');
     expect(h2).toHaveLength(1);
@@ -130,14 +128,14 @@ describe('dist/index.html の Articles', () => {
     expect(forbidden).toHaveLength(0);
   });
 
-  it('AC-8: Timeline があるときはその後ろにある', () => {
+  it('Timeline があるときはその後ろにある', () => {
     const { html, el } = articles();
     const exp = elementsWithId(html, 'timeline');
     if (exp.length === 0) return;
     expect(el.start).toBeGreaterThan(exp[0].start);
   });
 
-  it('AC-13, AC-14: 最後の2つの a が Zenn と note の一覧へのリンク', () => {
+  it('最後の2つの a が Zenn と note の一覧へのリンク', () => {
     const { el } = articles();
     const as = byName(allElements(el.html), 'a');
     expect(as.length).toBeGreaterThanOrEqual(2);
@@ -156,7 +154,7 @@ describe('dist/index.html の Articles', () => {
     }
   });
 
-  it('AC-15, AC-16: 記事の一覧', () => {
+  it('レスポンシブな 16:9 サムネイルカードとして日付降順で並ぶ', () => {
     const { el } = articles();
     const els = allElements(el.html);
     const ol = byName(els, 'ol');
@@ -167,20 +165,29 @@ describe('dist/index.html の Articles', () => {
       return;
     }
     expect(ol).toHaveLength(1);
+    const olClasses = (attrs(ol[0].tag).get('class') ?? '').split(/\s+/);
+    expect(olClasses).toEqual(
+      expect.arrayContaining(['grid', 'sm:grid-cols-2', 'lg:grid-cols-3']),
+    );
+
     const lis = byName(allElements(ol[0].html), 'li');
     expect(lis.length).toBeGreaterThanOrEqual(1);
     const timesList: number[] = [];
     for (const li of lis) {
       const inner = allElements(li.html);
+      const as = byName(inner, 'a');
+      expect(as).toHaveLength(1);
+      expect(isExternal(as[0].tag)).toBe(true);
+      expect(li.html).toContain('aspect-video');
+
       const badges = inner.filter((e) => {
         const t = text(e.html);
         return t === 'Zenn / Tech' || t === 'note / Log';
       });
       expect(badges).toHaveLength(1);
+
       const times = byName(inner, 'time');
-      const as = byName(inner, 'a');
       expect(times).toHaveLength(1);
-      expect(as).toHaveLength(1);
       const datetime = attrs(times[0].tag).get('datetime') ?? '';
       expect(datetime).not.toBe('');
       const ms = Date.parse(datetime);
@@ -189,23 +196,18 @@ describe('dist/index.html の Articles', () => {
       const timeText = text(times[0].html);
       expect(timeText).toMatch(/^\d{4}\.\d{2}\.\d{2}$/);
       expect(timeText).toBe(formatDate(datetime));
-      const aText = text(as[0].html);
-      expect(aText).not.toBe('');
-      expect(isExternal(as[0].tag)).toBe(true);
-      expect(badges[0].start).toBeLessThan(times[0].start);
-      expect(times[0].start).toBeLessThan(as[0].start);
-      const badgeText = text(badges[0].html);
-      expect(text(li.html)).toBe(`${badgeText} ${timeText} ${aText}`);
+
+      const h3s = byName(inner, 'h3');
+      expect(h3s).toHaveLength(1);
+      expect(text(h3s[0].html)).not.toBe('');
+
+      for (const img of byName(inner, 'img')) {
+        expect(attrs(img.tag).get('loading')).toBe('lazy');
+        expect(attrs(img.tag).get('referrerpolicy')).toBe('no-referrer');
+      }
     }
     for (let i = 1; i < timesList.length; i++) {
       expect(timesList[i]).toBeLessThanOrEqual(timesList[i - 1]);
     }
-  });
-
-  it('AC-13: img と picture がない', () => {
-    const { el } = articles();
-    const els = allElements(el.html);
-    expect(byName(els, 'img')).toHaveLength(0);
-    expect(byName(els, 'picture')).toHaveLength(0);
   });
 });

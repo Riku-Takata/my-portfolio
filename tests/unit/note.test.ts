@@ -218,3 +218,36 @@ describe('fetchLatestNotes', () => {
     expect(readFileSync('src/lib/note.ts', 'utf8')).not.toContain('note.com');
   });
 });
+
+describe('fetchLatestNotes のサムネイル・抜粋・フィルタリング', () => {
+  it('media:thumbnail と description の抜粋を取り、フィルタリングできる', async () => {
+    const body = rss(
+      `<item>
+        <title>【AI】自動生成メモ</title>
+        <link>https://note.com/riku/n/nai</link>
+        <pubDate>Thu, 02 Oct 2026 09:00:00 +0900</pubDate>
+        <media:thumbnail>https://assets.st-note.com/img/ai.png</media:thumbnail>
+        <description><![CDATA[<p>AI による要約記事です</p>]]></description>
+      </item>
+      <item>
+        <title>ポートフォリオ刷新の記録</title>
+        <link>https://note.com/riku/n/npersonal</link>
+        <pubDate>Wed, 01 Oct 2026 09:00:00 +0900</pubDate>
+        <media:thumbnail>https://assets.st-note.com/img/personal.png</media:thumbnail>
+        <description><![CDATA[<p>自分で設計した構成の振り返りです。</p><a href="https://note.com/riku/n/npersonal">続きをみる</a>]]></description>
+      </item>`,
+    );
+    fetchMock.mockResolvedValue(xmlResponse(body));
+    const r = await fetchLatestNotes('https://note.com/riku/m/m123/rss', 5, {
+      excludeKeywords: ['【AI】'],
+    });
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({
+      media: 'note',
+      title: 'ポートフォリオ刷新の記録',
+      url: 'https://note.com/riku/n/npersonal',
+      thumbnailUrl: 'https://assets.st-note.com/img/personal.png',
+      excerpt: '自分で設計した構成の振り返りです。',
+    });
+  });
+});
