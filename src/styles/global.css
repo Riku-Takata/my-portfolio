@@ -52,3 +52,21 @@ html {
     );
   }
 }
+
+/* Zenn・サムネイル未設定記事の 16:9 カバー背景パターン（Zero-JS） */
+.article-cover-grid {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-indigo-500) 22%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .article-cover-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-indigo-400) 22%, transparent) 1px,
+      transparent 1px
+    );
+  }
+}

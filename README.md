@@ -1,5 +1,13 @@
 # ポートフォリオサイト
 
+## Zenn・note 連携と記事フィルタリング
+
+- **Zenn**: `src/lib/site.ts` の `ZENN_USERNAME` から最新記事を取得し、絵文字・記事タイプ・読了目安時間つきの 16:9 サムネイルカードとして表示します。
+- **note**: RSS から見出し画像（`<media:thumbnail>`）と本文抜粋を取得して 16:9 サムネイルカードとして表示します。
+- **AI 記事との分離・フィルタリング** (`src/content/articles-filter.ts`):
+  1. **マガジン RSS 連携（推奨）**: `articlesConfig.noteRssUrl`（または環境変数 `NOTE_RSS_URL`）に `https://note.com/<ID>/m/<マガジンID>/rss` を指定すると、指定マガジンの記事だけを表示できます（末尾 `/rss` 省略可）。
+  2. **ルールフィルタ**: `filters.note` / `filters.zenn` で `includeKeywords`・`excludeKeywords`・`excludeUrls`・`allowedCategories` を設定できます。
+
 ## 環境構成（本番 / 開発プレビュー）
 
 本番環境と開発・プレビュー環境をブランチおよびビルド環境変数で分離しています。

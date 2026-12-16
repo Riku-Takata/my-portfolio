@@ -8,6 +8,11 @@ export type ArticleRow = {
   datetime: string;
   title: string;
   url: string;
+  thumbnailUrl?: string;
+  emoji?: string;
+  category?: string;
+  excerpt?: string;
+  readingMinutes?: number;
 };
 
 const BADGES: Record<Article['media'], string> = {
@@ -19,10 +24,11 @@ const BADGES: Record<Article['media'], string> = {
 export function buildArticleRows(
   zenn: Article[] = [],
   note: Article[] = [],
+  maxTotal?: number,
 ): ArticleRow[] {
   const zennList = Array.isArray(zenn) ? zenn : [];
   const noteList = Array.isArray(note) ? note : [];
-  return [...zennList, ...noteList]
+  const rows = [...zennList, ...noteList]
     .map((a, i) => ({
       a,
       i,
@@ -31,13 +37,26 @@ export function buildArticleRows(
         : Date.parse(a.publishedAt),
     }))
     .sort((x, y) => y.ms - x.ms || x.i - y.i)
-    .map(({ a }) => ({
-      media: a.media,
-      badge:
-        BADGES[a.media] ?? (a.media === 'zenn' ? 'Zenn / Tech' : 'note / Log'),
-      date: formatDate(a.publishedAt),
-      datetime: a.publishedAt,
-      title: a.title,
-      url: a.url,
-    }));
+    .map(({ a }) => {
+      const row: ArticleRow = {
+        media: a.media,
+        badge:
+          BADGES[a.media] ??
+          (a.media === 'zenn' ? 'Zenn / Tech' : 'note / Log'),
+        date: formatDate(a.publishedAt),
+        datetime: a.publishedAt,
+        title: a.title,
+        url: a.url,
+      };
+      if (a.thumbnailUrl) row.thumbnailUrl = a.thumbnailUrl;
+      if (a.emoji) row.emoji = a.emoji;
+      if (a.category) row.category = a.category;
+      if (a.excerpt) row.excerpt = a.excerpt;
+      if (a.readingMinutes) row.readingMinutes = a.readingMinutes;
+      return row;
+    });
+
+  return typeof maxTotal === 'number' && maxTotal > 0
+    ? rows.slice(0, maxTotal)
+    : rows;
 }

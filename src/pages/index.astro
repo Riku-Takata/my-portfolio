@@ -8,7 +8,13 @@ import Timeline from '../components/sections/Timeline.astro';
 import Articles from '../components/sections/Articles.astro';
 import { fetchLatestArticles } from '../lib/zenn';
 import { fetchLatestNotes } from '../lib/note';
+import {
+  isPlaceholderNoteRssUrl,
+  resolveNoteRssUrl,
+} from '../lib/articles-filter';
+import { articlesConfig } from '../content/articles-filter';
 import { resume } from '../content/resume';
+import { ZENN_USERNAME } from '../lib/site';
 import {
   loadFeaturedProjects,
   loadProfile,
@@ -19,10 +25,29 @@ const profile = loadProfile();
 const featuredProjects = loadFeaturedProjects();
 const timelineItems = loadTimeline();
 const { nameJa, nameEn } = resume.profile;
+const noteRssUrl = resolveNoteRssUrl(
+  profile.links.note,
+  articlesConfig.noteRssUrl,
+  process.env.NOTE_RSS_URL,
+);
 const [zennArticles, noteArticles] = await Promise.all([
-  fetchLatestArticles(),
-  fetchLatestNotes(),
+  fetchLatestArticles(
+    ZENN_USERNAME,
+    articlesConfig.maxPerSource,
+    articlesConfig.filters.zenn,
+  ),
+  isPlaceholderNoteRssUrl(noteRssUrl)
+    ? Promise.resolve([])
+    : fetchLatestNotes(
+        noteRssUrl,
+        articlesConfig.maxPerSource,
+        articlesConfig.filters.note,
+      ),
 ]);
+const displayedArticlesCount = Math.min(
+  zennArticles.length + noteArticles.length,
+  articlesConfig.maxTotal,
+);
 ---
 <BaseLayout
   title={`${nameJa} (${nameEn}) | Portfolio`}
@@ -38,7 +63,7 @@ const [zennArticles, noteArticles] = await Promise.all([
         projects: featuredProjects.length,
         domains: resume.domains.length,
         timeline: timelineItems.length,
-        articles: zennArticles.length + noteArticles.length,
+        articles: displayedArticlesCount,
       }}
     />
     <ProjectsList />
@@ -52,6 +77,7 @@ const [zennArticles, noteArticles] = await Promise.all([
       zenn={zennArticles}
       note={noteArticles}
       links={profile.links}
+      maxTotal={articlesConfig.maxTotal}
     />
   </main>
 </BaseLayout>
