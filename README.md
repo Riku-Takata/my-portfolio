@@ -56,7 +56,7 @@ npm run dev
 
 `src/content/resume.ts` の `resume` を編集します。
 
-- `profile.nameJa` と `profile.nameEn` に氏名、`affiliation` に所属を書きます。 `coreTags` は空でないタグを3〜4個、`summary` は1〜120文字で書きます。概要はトップページのメタ情報と OGP 画像にも使われます。
+- `profile.nameJa` と `profile.nameEn` に氏名を書きます。同じ `profile` 内の `affiliation` に所属、`coreTags` に空でないタグを3〜4個、`summary` に1〜120文字の概要を書きます。概要はトップページのメタ情報と OGP 画像にも使われます。
 - `profile.links` に GitHub、Zenn、note、Speaker Deck、X の HTTPS URL とメールアドレスを書きます。 `resumePdf` の参照先は `/resume.pdf` です。
 - `domains` の各項目に `title`、`description`、最大4個の `keywords` を書きます。 `mediaPolicy` の各項目に `media` (`github`、`zenn`、`note`、`slide`)、`role`、`description` を書きます。
 
@@ -64,15 +64,16 @@ npm run dev
 
 `src/content/projects.ts` の `projects` 配列を編集します。
 
-- `id` は半角英小文字と数字を使い、単語はハイフンで区切ります。 `context.label` に種別などの短いラベル、`context.period` に期間を書きます。
+- `id` は半角英小文字と数字を使い、単語はハイフンで区切ります。`context.label` に種別などのラベルを1〜12文字で、`context.period` に期間を書きます。
 - `title` と `summary` は1〜60文字、`highlight` は1〜100文字で書きます。 `techStack` には大文字・小文字を区別せず重複のない技術名を3〜6件入れます。
-- `links` は媒体が重複しないように最大5件まで入れます。注目プロジェクトは `featured: true` を指定します。公開時は2件以上、表示上限は3件です。 `order` に1以上の整数を指定し、featured の項目間では同じ値を使わないでください。
+- `links` は媒体が重複しないように最大5件まで入れます。
+- 注目プロジェクトには `featured: true` を指定します。公開前の `npm run check:release` では2件以上が必要です。表示上限は3件で、4件以上を指定するとビルドが失敗します。`order` に1以上の整数を指定し、注目プロジェクト間では同じ値を使わないでください。
 
 ### 経歴
 
 `src/content/timeline.ts` の `timeline` 配列を編集します。
 
-- `kind` に `education`、`research`、`exhibition`、`presentation`、`conference`、`internship`、`work` のいずれかを指定し、`period`、`title`、必要に応じて `org` を書きます。 `links` は最大3件です。
+- `kind` に `education`、`research`、`exhibition`、`presentation`、`conference`、`internship`、`work` のいずれかを指定します。`period` に期間、`title` に1〜60文字の見出しを書きます。所属を記載する場合は `org` に1〜40文字で書きます。`links` は最大3件です。
 - 経歴は `period.start` の新しい順に表示されます。
 
 ### 期間、外部リンク、公開用 PDF
