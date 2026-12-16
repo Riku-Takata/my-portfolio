@@ -82,3 +82,11 @@ describe('robots.txt', () => {
     expect(lines).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
   });
 });
+
+describe('本番環境の保護設定', () => {
+  it('本番ビルドには noindex と環境バナーを出さない', () => {
+    const html = readDist('index.html');
+    expect(html).not.toContain('noindex');
+    expect(html).not.toContain('data-env-banner=');
+  });
+});

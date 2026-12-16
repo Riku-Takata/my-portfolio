@@ -2,7 +2,10 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { getProcessEnv, resolveSiteUrl } from './src/lib/env.ts';
 import { SITE_URL } from './src/lib/site.ts';
+
+const site = resolveSiteUrl(SITE_URL, getProcessEnv());
 
 export default defineConfig({
   output: 'static',
@@ -17,7 +20,7 @@ export default defineConfig({
         !page.includes('/404'),
     }),
   ],
-  site: SITE_URL,
+  site,
   markdown: {
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
