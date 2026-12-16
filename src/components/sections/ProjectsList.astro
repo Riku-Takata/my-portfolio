@@ -1,20 +1,43 @@
 ---
-import type { z } from 'astro/zod';
-import type { projectSchema } from '../../lib/schemas';
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import { loadFeaturedProjects } from '../../lib/content';
 import Section from '../common/Section.astro';
 import ProjectCard from '../ui/ProjectCard.astro';
 
-interface Props {
-  projects: { id: string; data: z.output<typeof projectSchema> }[];
-}
+const projects = loadFeaturedProjects();
+const detailEntries = await getCollection('projects');
+const detailIds = new Set(detailEntries.map((entry) => entry.id));
 
-const { projects } = Astro.props;
+const diagramModules = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/diagrams/*-architecture.svg',
+  { eager: true },
+);
+const diagramById = new Map<string, ImageMetadata>();
+for (const [filePath, mod] of Object.entries(diagramModules)) {
+  const match = filePath.match(/([^/]+)-architecture\.svg$/);
+  if (match) {
+    diagramById.set(match[1], mod.default);
+  }
+}
 ---
 
-<Section id="projects" label="Featured Projects">
-  <div class="mt-6 flex flex-col gap-6">
-    {projects.map((project) => (
-      <ProjectCard project={project} />
+<Section
+  id="projects"
+  eyebrow="01 · Featured Projects"
+  label="Featured Projects"
+  description="課題設定から設計・実装・検証までを一貫して担当した代表プロジェクトです。"
+>
+  <div class="flex flex-col gap-6">
+    {projects.map((project, index) => (
+      <ProjectCard
+        project={project}
+        index={index}
+        detailHref={
+          detailIds.has(project.id) ? `/projects/${project.id}/` : undefined
+        }
+        diagram={diagramById.get(project.id)}
+      />
     ))}
   </div>
 </Section>

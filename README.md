@@ -1,5 +1,21 @@
 # ポートフォリオサイト
 
+## 環境構成（本番 / 開発プレビュー）
+
+本番環境と開発・プレビュー環境をブランチおよびビルド環境変数で分離しています。
+
+| 環境 | ブランチ | 判定条件 | 検索エンジン対策 | 画面表示 |
+| ---- | -------- | -------- | ---------------- | -------- |
+| **本番 (Production)** | `main` | `VERCEL_ENV=production`（既定の `npm run build`） | `robots.txt` で `Allow: /` + `Sitemap`、`noindex` なし | バナー非表示 |
+| **開発・プレビュー (Preview)** | `renewal` / 各 PR ブランチ | `VERCEL_ENV=preview` または `SITE_ENV=preview` | `robots.txt` で `Disallow: /` + `<meta name="robots" content="noindex, nofollow">` | 上部に `PREVIEW` バナーと本番リンクを表示 |
+| **ローカル開発 (Dev)** | 作業ブランチ | `npm run dev`（または `SITE_ENV=development`） | `Disallow: /` + `noindex, nofollow` | 上部に `DEV` バナーを表示 |
+
+### 運用フロー
+
+1. 作業ブランチから `renewal` へ PR を作成し、Vercel Preview URL（`PREVIEW` バナー付き・検索非公開）で見た目と文言を確認する。
+2. 本番反映前に `npm run check:release` を実行して `TODO(content)` や `public/resume.pdf` を点検する。
+3. `renewal` から `main` へ PR をマージして本番デプロイする。
+
 ## 概要
 
 Astro(`output: 'static'`)で作る静的サイトです。クライアントの JavaScript は出しません(Zero-JS)。例外は Vercel Analytics(`@vercel/analytics/astro`)だけです。JSON-LD は実行されないので例外に数えません。Zenn の記事はビルドのときに取得します。
@@ -153,6 +169,8 @@ T-001 で、docs/design.md の「未確認」の項目を公式ドキュメン�
 | `Vercel の静的出力の 404.html` | 未確認: 公式は「Output Directory に 404.html を出すと、どの静的ファイルにも一致しないルートで 404 ページとして返す」と書くが、状態コードが 404 かは書いていない | 2026-10-09 | https://vercel.com/kb/guide/custom-404-page |
 | `Noto Sans JP の容量` | Google Fonts(google/fonts の `ofl/notosansjp`)は可変フォントの `NotoSansJP[wght].ttf`(9,589,900 バイト、約 9.6 MB)だけで、Regular と Bold の静的な TTF は配っていない; 公式の GitHub(notofonts/noto-cjk の `Sans/SubsetOTF/JP`)の OTF は Regular が 4,533,028 バイト(約 4.5 MB)、Bold が 4,656,448 バイト(約 4.7 MB)。1 MB = 1,000,000 バイト | 2026-10-09 | https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/JP https://github.com/google/fonts/tree/main/ofl/notosansjp https://fonts.google.com/noto/specimen/Noto+Sans+JP |
 | `prettier` | 3.9.9 | 2026-10-09 | https://www.npmjs.com/package/prettier |
+| `fast-xml-parser` | 5.11.2 | 2026-10-16 | https://www.npmjs.com/package/fast-xml-parser |
+| `note の RSS` | title: 素の文字列(CDATA ではない); link: `https://note.com/<urlname>/n/<id>` の形; pubDate: RFC 822 の形(例: `Fri, 09 Oct 2026 11:00:00 +0900`)。公式の仕様のページは見つからず、公開アカウントの RSS の実物で確かめた | 2026-10-16 | 未確認(公式の仕様なし。実物は公開アカウントの RSS) |
 
 ### 設計との差
 

@@ -1,10 +1,18 @@
 ---
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
+import EnvBanner from '../components/common/EnvBanner.astro';
 import Footer from '../components/common/Footer.astro';
 import Header from '../components/common/Header.astro';
+import {
+  getProcessEnv,
+  isProductionEnv,
+  resolveBranchName,
+  resolveDeployEnv,
+} from '../lib/env';
 import { geistLatin } from '../lib/font-urls.mjs';
 import { serializeJsonLd } from '../lib/jsonld';
+import { SITE_URL } from '../lib/site';
 
 interface Props {
   title: string;
@@ -15,6 +23,10 @@ interface Props {
 }
 
 const { title, description, ogImage, type, jsonLd } = Astro.props;
+const env = getProcessEnv({ DEV: import.meta.env.DEV });
+const deployEnv = resolveDeployEnv(env);
+const isProduction = isProductionEnv(deployEnv);
+const branch = resolveBranchName(env);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 ---
@@ -26,6 +38,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!isProduction && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
@@ -43,6 +56,15 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <Analytics />
   </head>
   <body class="bg-zinc-50 text-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+    {
+      deployEnv !== 'production' && (
+        <EnvBanner
+          deployEnv={deployEnv}
+          branch={branch}
+          productionUrl={SITE_URL}
+        />
+      )
+    }
     <Header />
     <slot />
     <Footer />

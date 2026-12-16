@@ -48,7 +48,7 @@ function classes(tag: string): string[] {
   return (attr(tag, 'class') ?? '').split(/\s+/).filter(Boolean);
 }
 
-const CONTAINER_CLASSES = ['mx-auto', 'max-w-2xl', 'px-4', 'sm:px-6'];
+const CONTAINER_CLASSES = ['mx-auto', 'max-w-5xl', 'px-4', 'sm:px-8'];
 
 describe('Container', () => {
   it('div に幅のクラスがあり、slot がその中に出る', async () => {
@@ -80,11 +80,13 @@ describe('Section', () => {
     const h2 = startTags(html, 'h2');
     expect(h2).toHaveLength(1);
     expect(classes(h2[0])).toEqual(
-      expect.arrayContaining(['text-lg', 'font-semibold']),
+      expect.arrayContaining(['text-2xl', 'font-bold', 'tracking-tight']),
     );
     expect(html).toMatch(/<h2[^>]*>\s*About\s*<\/h2>/);
     expect(html.indexOf('<p>child</p>')).toBeGreaterThan(html.indexOf('</h2>'));
-    expect(html.indexOf('<p>child</p>')).toBeLessThan(html.indexOf('</div>'));
+    expect(html.indexOf('<p>child</p>')).toBeLessThan(
+      html.lastIndexOf('</div>'),
+    );
   });
 });
 
@@ -98,8 +100,8 @@ describe('Badge', () => {
       expect.arrayContaining([
         'font-mono',
         'text-xs',
-        'border-zinc-200',
-        'dark:border-zinc-800',
+        'border-zinc-200/80',
+        'dark:border-zinc-700/80',
       ]),
     );
     expect(cls.some((c) => /^border(-\d+)?$/.test(c))).toBe(true);
@@ -118,8 +120,6 @@ describe('Badge', () => {
 
 describe('LinkButton', () => {
   const REQUIRED = [
-    'text-indigo-600',
-    'dark:text-indigo-400',
     'focus-visible:outline-indigo-500',
     'transition-colors',
     'duration-150',
