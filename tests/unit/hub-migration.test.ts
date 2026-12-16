@@ -62,8 +62,43 @@ describe('詳細ページ廃止', () => {
       .split('## 原稿の書き方\n')[1]
       ?.split('\n## ')[0];
 
-    for (const name of ['resume', 'projects', 'timeline']) {
-      expect(instructions, file).toContain(`src/content/${name}.ts`);
+    const contentFields = {
+      resume: [
+        'profile.nameJa',
+        'profile.nameEn',
+        'affiliation',
+        'coreTags',
+        'summary',
+        'profile.links',
+        'domains',
+        'mediaPolicy',
+      ],
+      projects: [
+        'id',
+        'context.label',
+        'context.period',
+        'title',
+        'summary',
+        'highlight',
+        'techStack',
+        'links',
+        'featured: true',
+        'order',
+      ],
+      timeline: ['kind', 'period', 'title', 'org', 'links'],
+    };
+    const sections = instructions?.split('\n### ') ?? [];
+
+    for (const [name, fields] of Object.entries(contentFields)) {
+      const path = `src/content/${name}.ts`;
+      const section = sections.find((section) =>
+        section.includes(`\`${path}\``),
+      );
+      for (const field of fields) {
+        expect(section, `${file} の ${path} の編集手順`).toContain(
+          `\`${field}\``,
+        );
+      }
     }
     expect(instructions, file).not.toMatch(/\.mdx\b|Mermaid|npm run diagrams/i);
   });
