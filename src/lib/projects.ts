@@ -33,3 +33,10 @@ export function selectFeatured<T extends ProjectLike>(
   }
   return sortProjects(featured);
 }
+
+export function checkFeaturedCount(
+  projects: readonly { featured: boolean }[],
+): { count: number; status: 'OK' | 'FAIL' } {
+  const count = projects.filter(({ featured }) => featured === true).length;
+  return { count, status: count >= 2 ? 'OK' : 'FAIL' };
+}

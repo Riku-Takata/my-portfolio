@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { selectFeatured, sortProjects } from '../../src/lib/projects';
+import { projects } from '../../src/content/projects';
+import {
+  checkFeaturedCount,
+  selectFeatured,
+  sortProjects,
+} from '../../src/lib/projects';
 
 const p = (id: string, featured: boolean, order: number) => ({
   id,
@@ -121,5 +126,29 @@ describe('sortProjects', () => {
       p('c', true, 1),
     ]);
     expect(r.map((x) => x.id)).toEqual(['a', 'c', 'b']);
+  });
+});
+
+describe('checkFeaturedCount', () => {
+  it('現在の TypeScript 原稿では featured が2件で公開基準を満たす', () => {
+    expect(checkFeaturedCount(projects)).toEqual({ count: 2, status: 'OK' });
+  });
+
+  it.each([
+    { flags: [], count: 0, status: 'FAIL' },
+    { flags: [false, false], count: 0, status: 'FAIL' },
+    { flags: [true], count: 1, status: 'FAIL' },
+    { flags: [true, false, false], count: 1, status: 'FAIL' },
+    { flags: [true, true], count: 2, status: 'OK' },
+    { flags: [false, true, true, false], count: 2, status: 'OK' },
+    { flags: [true, true, true], count: 3, status: 'OK' },
+    { flags: [true, true, true, true], count: 4, status: 'OK' },
+  ])('$flags → $count 件で $status', ({ flags, count, status }) => {
+    expect(checkFeaturedCount(flags.map((featured) => ({ featured })))).toEqual(
+      {
+        count,
+        status,
+      },
+    );
   });
 });

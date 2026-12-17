@@ -66,7 +66,7 @@ describe('dist/index.html', () => {
       const icons = startTags(html, 'link')
         .map(attrs)
         .filter((a) => a.get('rel') === 'icon');
-      expect(icons.map((a) => a.get('href'))).toEqual(['/favicon.png']);
+      expect(icons.map((a) => a.get('href'))).toEqual(['/favicon.ico']);
     });
 
     it('<h1> がちょうど1つ', () => {

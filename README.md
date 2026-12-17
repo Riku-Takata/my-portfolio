@@ -1,5 +1,13 @@
 # ポートフォリオサイト
 
+## Zenn・note 連携と記事フィルタリング
+
+- **Zenn**: `src/lib/site.ts` の `ZENN_USERNAME` から最新記事を取得し、絵文字・記事タイプ・読了目安時間つきの 16:9 サムネイルカードとして表示します。
+- **note**: RSS から見出し画像（`<media:thumbnail>`）と本文抜粋を取得して 16:9 サムネイルカードとして表示します。
+- **AI 記事との分離・フィルタリング** (`src/content/articles-filter.ts`):
+  1. **マガジン RSS 連携（推奨）**: `articlesConfig.noteRssUrl`（または環境変数 `NOTE_RSS_URL`）に `https://note.com/<ID>/m/<マガジンID>/rss` を指定すると、指定マガジンの記事だけを表示できます（末尾 `/rss` 省略可）。
+  2. **ルールフィルタ**: `filters.note` / `filters.zenn` で `includeKeywords`・`excludeKeywords`・`excludeUrls`・`allowedCategories` を設定できます。
+
 ## 環境構成（本番 / 開発プレビュー）
 
 本番環境と開発・プレビュー環境をブランチおよびビルド環境変数で分離しています。
@@ -18,13 +26,12 @@
 
 ## 概要
 
-Astro(`output: 'static'`)で作る静的サイトです。クライアントの JavaScript は出しません(Zero-JS)。例外は Vercel Analytics(`@vercel/analytics/astro`)だけです。JSON-LD は実行されないので例外に数えません。Zenn の記事はビルドのときに取得します。
+Astro(`output: 'static'`)で作る静的なハブ型サイトです。トップページからプロジェクトや記事の一次情報に案内します。クライアントの JavaScript は出しません(Zero-JS)。例外は Vercel Analytics(`@vercel/analytics/astro`)だけです。JSON-LD は実行されないので例外に数えません。Zenn の記事はビルドのときに取得します。
 
 ## 技術スタック
 
-- Astro、MDX(Content Collections + Zod)
-- Tailwind CSS v4(`@tailwindcss/vite`)と `@tailwindcss/typography`
-- Shiki(2テーマ)
+- Astro、TypeScript 原稿と Zod による入力検証
+- Tailwind CSS v4(`@tailwindcss/vite`)
 - satori と `@resvg/resvg-js`(OGP 画像)
 - Vitest、ESLint、Prettier
 - Vercel
@@ -32,18 +39,17 @@ Astro(`output: 'static'`)で作る静的サイトです。クライアントの 
 
 ## ディレクトリ構成
 
-| パス                                                        | 内容                                 |
-| ----------------------------------------------------------- | ------------------------------------ |
-| `src/content/projects/*.mdx`                                | プロジェクト原稿                     |
-| `src/content/resume.ts`                                     | プロフィールと経歴                   |
-| `src/assets/diagrams/`                                      | 図(`.mmd` と書き出した `.svg`)       |
-| `src/assets/fonts/`                                         | OGP 用フォント                       |
-| `src/components/`、`src/layouts/`、`src/lib/`、`src/pages/` | 画面と処理                           |
-| `scripts/`                                                  | 図の書き出し、公開前の検査           |
-| `docs/project-template.mdx`                                 | 原稿の雛形                           |
-| `tests/unit`、`tests/dist`                                  | 単体テスト、ビルド成果物のテスト     |
-| `.github/workflows/ci.yml`、`rebuild.yml`                   | CI、定期再ビルド                     |
-| `public/resume.pdf`                                         | 公開用の職務経歴書(開発者が用意する) |
+| パス | 内容 |
+| --- | --- |
+| `src/content/resume.ts` | プロフィール、専門領域、媒体方針 |
+| `src/content/projects.ts` | プロジェクト原稿 |
+| `src/content/timeline.ts` | 経歴原稿 |
+| `src/assets/fonts/` | OGP 用フォント |
+| `src/components/`、`src/layouts/`、`src/lib/`、`src/pages/` | 画面と処理 |
+| `scripts/` | 公開前の検査 |
+| `tests/unit`、`tests/dist` | 単体テスト、ビルド成果物のテスト |
+| `.github/workflows/ci.yml`、`rebuild.yml` | CI、定期再ビルド |
+| `public/resume.pdf` | 公開用の職務経歴書(開発者が用意する) |
 
 ## 開発の始め方
 
@@ -65,45 +71,40 @@ npm run dev
 | `npm test`              | `tests/unit` の単体テストを流す                                       |
 | `npm run build`         | 静的サイトを `dist` に書き出す                                        |
 | `npm run test:dist`     | `dist` を検査する。`build` の後に流す                                 |
-| `npm run diagrams`      | `.mmd` から `.svg` を書き出す                                         |
-| `npm run check:release` | 公開前の検査(`TODO(content)` の残り、resume.pdf、featured、図の鮮度) |
+| `npm run check:release` | PDF の形式、PDF のメタデータ、`TODO(content)` の残り、featured の件数を検査する |
 | `npm run verify`        | check → lint → format:check → test → build → test:dist を順に流す     |
 
-## プロジェクト原稿の書き方
+## 原稿の書き方
 
-`docs/project-template.mdx` を `src/content/projects/<slug>.mdx` に写して書きます。
+### プロフィールと専門領域
 
-- slug は `^[a-z0-9]+(-[a-z0-9]+)*$` に合わせます。`index` は使えません。
-- title は 1〜60 文字、period は `YYYY-MM`(end は `present` でもよい)、summary は 1〜100 文字で改行なし、tech は 1〜8 個で重複なし、outcomes は 1〜3 件で各 60 文字以内、links の demo と github は https、order は 1 以上の整数です。違反すると `npm run build` が失敗します。
-- featured は全体で3件以下にし、featured どうしで order を重ねないでください。
-- 本文に `# ` の見出しを書かないでください(h1 は title から出ます)。章立ては雛形の4章(`## 1.`〜`## 4.`)を基本にします。
-- `TODO(content)` は実際の内容に書き換えます。
+`src/content/resume.ts` の `resume` を編集します。
 
-図は Figure で入れます。alt は必須で、図の構成を文で説明してください。
+- `profile.nameJa` と `profile.nameEn` に氏名を書きます。同じ `profile` 内の `affiliation` に所属、`coreTags` に空でないタグを3〜4個、`summary` に1〜120文字の概要を書きます。概要はトップページのメタ情報と OGP 画像にも使われます。
+- `profile.links` に GitHub、Zenn、note、Speaker Deck、X の HTTPS URL とメールアドレスを書きます。 `resumePdf` の参照先は `/resume.pdf` です。
+- `domains` の各項目に `title`、`description`、最大4個の `keywords` を書きます。 `mediaPolicy` の各項目に `media` (`github`、`zenn`、`note`、`slide`)、`role`、`description` を書きます。
 
-```mdx
-import Figure from '../../components/mdx/Figure.astro'
-import arch from '../../assets/diagrams/<slug>-architecture.svg'
+### プロジェクト
 
-<Figure src={arch} alt="…" caption="…" />
-```
+`src/content/projects.ts` の `projects` 配列を編集します。
 
-## プロフィールと経歴(resume.ts)
+- `id` は半角英小文字と数字を使い、単語はハイフンで区切ります。`context.label` に種別などのラベルを1〜12文字で、`context.period` に期間を書きます。
+- `title` と `summary` は1〜60文字、`highlight` は1〜100文字で書きます。 `techStack` には大文字・小文字を区別せず重複のない技術名を3〜6件入れます。
+- `links` は媒体が重複しないように最大5件まで入れます。
+- 注目プロジェクトには `featured: true` を指定します。公開前の `npm run check:release` では2件以上が必要です。表示上限は3件で、4件以上を指定するとビルドが失敗します。`order` に1以上の整数を指定し、注目プロジェクト間では同じ値を使わないでください。
 
-`src/content/resume.ts` の `resume`(`satisfies Resume`)を書き換えます。
+### 経歴
 
-- profile.summary は 120 文字以内、about は 1〜4 段落です。
-- skills は使った実績の順に並べます(星や数値は持ちません)。
-- experience の start は `YYYY-MM`、end は `YYYY-MM` か `present` です。表示のときに start の新しい順に並びます。
-- `public/resume.pdf` は、住所と電話番号を除いた公開用を置きます。
+`src/content/timeline.ts` の `timeline` 配列を編集します。
 
-## 図の書き出し
+- `kind` に `education`、`research`、`exhibition`、`presentation`、`conference`、`internship`、`work` のいずれかを指定します。`period` に期間、`title` に1〜60文字の見出しを書きます。所属を記載する場合は `org` に1〜40文字で書きます。`links` は最大3件です。
+- 経歴は `period.start` の新しい順に表示されます。
 
-1. `src/assets/diagrams/<slug>-architecture.mmd` を直す。
-2. `npm run diagrams` で `.svg` を書き出す(先頭に `<!-- source-sha256: … -->` が入る)。
-3. `.mmd` と `.svg` の両方をコミットする。
+### 期間、外部リンク、公開用 PDF
 
-`.svg` が古いと `npm test` が失敗します。Vercel のビルドでは書き出しません(Chromium を動かさないため)。
+- 期間の `start` は `YYYY-MM` で書きます。 `end` は省略でき、指定する場合は開始年月以降の `YYYY-MM` または `present` です。
+- プロジェクトと経歴の外部リンクには `media` (`github`、`zenn`、`note`、`slide`、`demo`) と HTTPS の `url` を書きます。表示名を指定するときは `label` を使います。
+- `TODO(content)` の仮原稿を実際の内容に置き換えます。住所と電話番号を除き、公開用にメタデータを整理した PDF を `public/resume.pdf` に置きます。
 
 ## OGP 用フォントとライセンス
 
@@ -129,7 +130,6 @@ public リポジトリでは 60 日動きがないと schedule が止まりま�
 ## 公開前に人間が見ること
 
 - 見た目: ライトとダーク、375px とデスクトップ
-- 図が読みやすいか
 - OGP の折り返しと、シェアしたときの表示
 - 原稿: 30秒で伝わるか。resume.pdf に個人情報がないか
 - Lighthouse: Vercel の Preview か本番の URL で測る。ローカルの preview では測らない(Analytics が 404 になるため)。目標は Performance 95 以上、ほか 100、CLS 0、LCP 1.2 秒未満

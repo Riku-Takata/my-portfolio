@@ -33,12 +33,12 @@ const items = mediaPolicy.map((m) => ({ ...m, ...MEDIA[m.media] }));
 >
   <ul class="grid gap-4 sm:grid-cols-2">
     {domains.map((d, idx) => (
-      <li class="flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/70">
+      <li class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs transition-colors duration-150 hover:border-indigo-300/90 hover:bg-indigo-50/20 hover:shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-indigo-500/50 dark:hover:bg-zinc-900">
         <div>
           <span class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             {String(idx + 1).padStart(2, '0')}
           </span>
-          <h3 class="mt-2 text-base font-bold text-zinc-950 dark:text-zinc-50">
+          <h3 class="mt-2 text-base font-bold text-zinc-950 transition-colors duration-150 group-hover:text-indigo-700 dark:text-zinc-50 dark:group-hover:text-indigo-300">
             {d.title}
           </h3>
           <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -72,11 +72,15 @@ const items = mediaPolicy.map((m) => ({ ...m, ...MEDIA[m.media] }));
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            class="group flex h-full flex-col justify-between rounded-xl border border-zinc-200/90 bg-white p-4 shadow-2xs transition-colors duration-150 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-indigo-500/60"
+            class="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-2xs transition-colors duration-150 hover:border-indigo-400 hover:bg-indigo-50/35 hover:shadow-sm focus-visible:border-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-indigo-400/80 dark:hover:bg-zinc-900"
           >
-            <div>
+            <span
+              aria-hidden="true"
+              class="h-0.5 w-full bg-transparent transition-colors duration-150 group-hover:bg-indigo-600 group-focus-visible:bg-indigo-600 dark:group-hover:bg-indigo-400 dark:group-focus-visible:bg-indigo-400"
+            ></span>
+            <div class="p-4">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+                <div class="flex items-center gap-2 text-zinc-900 transition-colors duration-150 group-hover:text-indigo-700 dark:text-zinc-100 dark:group-hover:text-indigo-300">
                   <Icon />
                   <span class="text-sm font-semibold">{name}</span>
                 </div>

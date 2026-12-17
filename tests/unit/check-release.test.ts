@@ -6,7 +6,6 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import os from 'node:os';
@@ -18,7 +17,6 @@ import defaultRun, {
   runChecks,
   runChecksWithDetails,
 } from '../../scripts/lib/check-release.mjs';
-import { computeSourceHash } from '../../scripts/lib/diagrams.mjs';
 
 type Result = { id: string; status: string; details: string[] };
 type PdfOpts = {
@@ -28,17 +26,7 @@ type PdfOpts = {
   objectStreams?: boolean;
 };
 
-const IDS = [
-  'resume-pdf',
-  'resume-pdf-metadata',
-  'todo-content',
-  'featured',
-  'diagrams',
-  'mdx-headings',
-];
-const BODY =
-  '## 1. 概要\n\n## 2. アーキテクチャ\n\n## 3. 技術選定\n\n## 4. 課題\n';
-
+const IDS = ['resume-pdf', 'resume-pdf-metadata', 'todo-content', 'featured'];
 function infoDictOf(doc: PDFDocument): PDFDict | undefined {
   const ref = doc.context.trailerInfo?.Info;
   const obj = ref ? doc.context.lookup(ref) : undefined;
@@ -75,26 +63,17 @@ function put(root: string, file: string, content: string | Uint8Array) {
   writeFileSync(full, content);
 }
 
-async function makeFixture(): Promise<string> {
+const projectSource = 'src/content/projects.ts';
+
+async function makeFixture(
+  source = 'export const projects = [{ featured: true }, { featured: true }];',
+): Promise<string> {
   const root = mkdtempSync(path.join(os.tmpdir(), 'check-release-'));
   dirs.push(root);
   put(root, 'public/resume.pdf', await makePdf());
   put(root, 'astro.config.mjs', 'export default {};\n');
   put(root, 'src/pages/index.astro', '---\n---\n<h1>hi</h1>\n');
-  for (const n of ['a', 'b']) {
-    put(
-      root,
-      `src/content/projects/${n}.mdx`,
-      `---\ntitle: ${n}\nfeatured: true\n---\n\n${BODY}`,
-    );
-  }
-  const mmd = 'graph TD\nA-->B\n';
-  put(root, 'src/assets/diagrams/x.mmd', mmd);
-  put(
-    root,
-    'src/assets/diagrams/x.svg',
-    `<!-- source-sha256: ${computeSourceHash(mmd)} -->\n<svg></svg>\n`,
-  );
+  put(root, projectSource, source);
   return root;
 }
 
@@ -122,7 +101,7 @@ function snapshot(root: string): Record<string, string> {
 }
 
 describe('check-release', () => {
-  it('1: すべて満たすと6項目すべて OK', async () => {
+  it('1: すべて満たすと4項目すべて OK', async () => {
     const root = await makeFixture();
     for (const objectStreams of [false, true]) {
       put(root, 'public/resume.pdf', await makePdf({ objectStreams }));
@@ -137,8 +116,6 @@ describe('check-release', () => {
         'resume-pdf-metadata': 'OK',
         'todo-content': 'OK',
         featured: 'OK',
-        diagrams: 'OK',
-        'mdx-headings': 'OK',
       });
     }
     expect(Object.keys(await runChecks(root))).toEqual(CHECK_IDS);
@@ -262,6 +239,7 @@ describe('check-release', () => {
     const results: Result[] = await runChecksWithDetails(root);
     expect(statusOf(results, 'todo-content')).toBe('FAIL');
     const details = results.find((r) => r.id === 'todo-content')!.details;
+    expect(details).toContain('src/lib/x.ts:2 TODO(content)');
     expect(details.filter((d) => d.startsWith('src/lib/x.ts:2'))).toHaveLength(
       1,
     );
@@ -277,107 +255,37 @@ describe('check-release', () => {
   });
 
   it.each([
-    ['featured: false', '---\ntitle: b\nfeatured: false\n---\n'],
-    ["featured: 'true'", "---\ntitle: b\nfeatured: 'true'\n---\n"],
-    ['キーなし', '---\ntitle: b\n---\n'],
-    ['frontmatter が空', '---\n---\n'],
-  ])('11: b.mdx が %s だと featured は1件で FAIL', async (_name, content) => {
-    const root = await makeFixture();
-    put(root, 'src/content/projects/b.mdx', `${content}\n${BODY}`);
-    put(
-      root,
-      'src/content/projects/sub/c.mdx',
-      `---\nfeatured: true\n---\n${BODY}`,
-    );
-    const results: Result[] = await runChecksWithDetails(root);
-    expect(statusOf(results, 'featured')).toBe('FAIL');
-    expect(detailsOf(results, 'featured')).toContain('1');
-  });
+    { flags: [], count: 0, status: 'FAIL' },
+    { flags: [false, true, false], count: 1, status: 'FAIL' },
+    { flags: [true, false, true], count: 2, status: 'OK' },
+    { flags: [true, true, true, true], count: 4, status: 'OK' },
+  ])(
+    'TypeScript 原稿の $flags は $count 件で $status',
+    async ({ flags, count, status }) => {
+      const entries = JSON.stringify(flags.map((featured) => ({ featured })));
+      const root = await makeFixture(`export const projects = ${entries};`);
+      const results: Result[] = await runChecksWithDetails(root);
+      expect(statusOf(results, 'featured')).toBe(status);
+      expect(detailsOf(results, 'featured')).toBe(
+        status === 'FAIL' ? `featured が ${count} 件(2件以上が必要)` : '',
+      );
+    },
+  );
 
-  it('12: frontmatter を閉じていない MDX で FAIL', async () => {
-    const root = await makeFixture();
-    put(root, 'src/content/projects/c.mdx', '---\nfeatured: true\n\n## 概要\n');
-    const results: Result[] = await runChecksWithDetails(root);
-    expect(statusOf(results, 'featured')).toBe('FAIL');
-    expect(detailsOf(results, 'featured')).toContain(
-      'src/content/projects/c.mdx',
-    );
-  });
-
-  it('13: YAML として読めない frontmatter で FAIL', async () => {
-    const root = await makeFixture();
-    put(
-      root,
-      'src/content/projects/c.mdx',
-      `---\nfeatured: [true\n---\n${BODY}`,
-    );
-    const results: Result[] = await runChecksWithDetails(root);
-    expect(statusOf(results, 'featured')).toBe('FAIL');
-    expect(detailsOf(results, 'featured')).toContain(
-      'src/content/projects/c.mdx',
-    );
-  });
-
-  it('14: 図の不整合で FAIL', async () => {
-    let root = await makeFixture();
-    put(root, 'src/assets/diagrams/x.mmd', 'graph TD\nA-->C\n');
-    let results: Result[] = await runChecksWithDetails(root);
-    expect(statusOf(results, 'diagrams')).toBe('FAIL');
-    expect(detailsOf(results, 'diagrams')).toContain('x.svg');
-
-    root = await makeFixture();
-    rmSync(path.join(root, 'src/assets/diagrams/x.svg'));
-    results = await runChecksWithDetails(root);
-    expect(statusOf(results, 'diagrams')).toBe('FAIL');
-
-    root = await makeFixture();
-    rmSync(path.join(root, 'src/assets/diagrams/x.svg'));
-    rmSync(path.join(root, 'src/assets/diagrams/x.mmd'));
-    results = await runChecksWithDetails(root);
-    expect(statusOf(results, 'diagrams')).toBe('FAIL');
-  });
-
-  it('14b: シンボリックリンクの図と MDX も数える', async () => {
-    const root = await makeFixture();
-    const real = path.join(root, 'real');
-    const links = [
-      'src/assets/diagrams/x.mmd',
-      'src/assets/diagrams/x.svg',
-      'src/content/projects/a.mdx',
-    ];
-    for (const rel of links) {
-      const target = path.join(real, path.basename(rel));
-      mkdirSync(real, { recursive: true });
-      writeFileSync(target, readFileSync(path.join(root, rel)));
-      rmSync(path.join(root, rel));
-      symlinkSync(target, path.join(root, rel));
-    }
-    let results: Result[] = await runChecksWithDetails(root);
-    for (const r of results) expect(r.status).toBe('OK');
-
-    writeFileSync(path.join(real, 'x.mmd'), 'graph TD\nA-->B\n\n');
-    results = await runChecksWithDetails(root);
-    expect(statusOf(results, 'diagrams')).toBe('FAIL');
-  });
-
-  it('15: h2 が欠けると WARN で他は OK', async () => {
-    const root = await makeFixture();
-    put(
-      root,
-      'src/content/projects/b.mdx',
-      '---\nfeatured: true\n---\n## 1. 概要\n## 2. アーキテクチャ\n## 3. 技術選定\n',
-    );
-    const results: Result[] = await runChecksWithDetails(root);
-    expect(statusOf(results, 'mdx-headings')).toBe('WARN');
-    expect(detailsOf(results, 'mdx-headings')).toContain(
-      'src/content/projects/b.mdx',
-    );
-    expect(detailsOf(results, 'mdx-headings')).toContain('課題');
-    for (const r of results.filter((r) => r.id !== 'mdx-headings'))
-      expect(r.status).toBe('OK');
-    const states = Object.values(await runChecks(root));
-    expect(states.filter((s) => s === 'FAIL')).toEqual([]);
-  });
+  it.each([
+    ['export の欠落', 'export const other = [];', 'projects が配列ではない'],
+    ['配列以外', 'export const projects = {};', 'projects が配列ではない'],
+    ['読み込みエラー', 'throw new Error("fixture error");', 'fixture error'],
+  ])(
+    'TypeScript 原稿の%sで featured が FAIL',
+    async (_name, source, reason) => {
+      const root = await makeFixture(source);
+      const results: Result[] = await runChecksWithDetails(root);
+      expect(statusOf(results, 'featured')).toBe('FAIL');
+      expect(detailsOf(results, 'featured')).toContain(projectSource);
+      expect(detailsOf(results, 'featured')).toContain(reason);
+    },
+  );
 
   it('17: runChecks はファイルを変えない', async () => {
     const root = await makeFixture();
@@ -387,14 +295,13 @@ describe('check-release', () => {
     expect(snapshot(root)).toEqual(before);
   });
 
-  it('18: projects がディレクトリでなくても6項目を返す', async () => {
+  it('18: TypeScript 原稿がなくても4項目を返す', async () => {
     const root = await makeFixture();
-    rmSync(path.join(root, 'src/content/projects'), { recursive: true });
-    put(root, 'src/content/projects', 'x');
+    rmSync(path.join(root, projectSource));
     const results: Result[] = await runChecksWithDetails(root);
     expect(results.map((r) => r.id)).toEqual(IDS);
-    for (const r of results) expect(['OK', 'FAIL', 'WARN']).toContain(r.status);
-    expect(statusOf(results, 'featured')).toBe('FAIL');
+    expect(results.map((r) => r.status)).toEqual(['OK', 'OK', 'OK', 'FAIL']);
+    expect(detailsOf(results, 'featured')).toContain(projectSource);
   });
 
   it('resolveRoot: npm 経由のときだけ INIT_CWD を使う', async () => {

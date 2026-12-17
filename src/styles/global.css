@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/jetbrains-mono";
-@plugin "@tailwindcss/typography";
 
 /* テストと設計書の中のクラス名の文字列から、使わない規則を作らせない */
 @source not "../../tests";
@@ -14,16 +13,7 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-/* Shiki が style 属性に書くライトの色を、OS がダークのときだけ上書きする */
-@media (prefers-color-scheme: dark) {
-  .astro-code,
-  .astro-code span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
-  }
-}
-
-/* sticky の Header(h-16 と下の境界線)に、アンカーで飛んだ先の見出しが隠れないようにする */
+/* sticky の Header に、アンカーで飛んだ先の見出しが隠れないようにする */
 html {
   scroll-padding-top: 4.5rem;
   scroll-behavior: smooth;
@@ -48,6 +38,24 @@ html {
   .hero-surface {
     background-image: radial-gradient(
       color-mix(in oklab, var(--color-zinc-600) 26%, transparent) 1px,
+      transparent 1px
+    );
+  }
+}
+
+/* Zenn・サムネイル未設定記事の 16:9 カバー背景パターン（Zero-JS） */
+.article-cover-grid {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-indigo-500) 22%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .article-cover-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-indigo-400) 22%, transparent) 1px,
       transparent 1px
     );
   }

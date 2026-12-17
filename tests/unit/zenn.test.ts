@@ -106,11 +106,13 @@ describe('fetchLatestArticles', () => {
     expect(r).toHaveLength(5);
     r.forEach((a, i) => {
       expect(Object.keys(a).sort()).toEqual([
+        'emoji',
         'media',
         'publishedAt',
         'title',
         'url',
       ]);
+      expect(a.emoji).toBe('📝');
       expect(a.media).toBe('zenn');
       expect(a.title).toBe(list[i].title);
       expect(a.publishedAt).toBe(list[i].published_at);
@@ -291,5 +293,39 @@ describe('fetchLatestArticles と ZENN_OFFLINE', () => {
       'username は空にできない',
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('fetchLatestArticles のメタ情報とフィルタリング', () => {
+  it('article_type・body_letters_count とフィルタリングを扱う', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        articles: [
+          article(1, {
+            title: 'AI自動生成ログ',
+            article_type: 'idea',
+            body_letters_count: 1200,
+          }),
+          article(2, {
+            title: 'Astro + Tailwind 設計メモ',
+            emoji: '🚀',
+            article_type: 'tech',
+            body_letters_count: 3600,
+          }),
+        ],
+      }),
+    );
+    const r = await fetchLatestArticles('riku_takata', 5, {
+      excludeKeywords: ['AI自動生成'],
+      allowedCategories: ['tech'],
+    });
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({
+      media: 'zenn',
+      title: 'Astro + Tailwind 設計メモ',
+      emoji: '🚀',
+      category: 'tech',
+      readingMinutes: 6,
+    });
   });
 });

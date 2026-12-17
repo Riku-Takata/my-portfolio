@@ -19,11 +19,7 @@ assert(
   `dist/robots.txt should disallow indexing in preview build, got:\n${robots}`,
 );
 
-for (const rel of [
-  'index.html',
-  'projects/satellite-insar/index.html',
-  'projects/rag-knowledge-base/index.html',
-]) {
+for (const rel of ['index.html', '404.html']) {
   const html = readFileSync(path.join(dist, rel), 'utf-8');
   assert(
     html.includes('<meta name="robots" content="noindex, nofollow">'),
