@@ -16,7 +16,9 @@
     "test": "vitest run --project unit",
     "test:dist": "vitest run --project dist",
     "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run build && npm run test:dist",
-    "check:release": "node --experimental-strip-types scripts/check-release.mjs"
+    "check:release": "node --experimental-strip-types scripts/check-release.mjs",
+    "build:preview": "SITE_ENV=preview astro build",
+    "verify:preview": "SITE_ENV=preview VERCEL_GIT_COMMIT_REF=renewal astro build && node scripts/verify-preview-build.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

@@ -1,8 +1,9 @@
 ---
 import type { TimelineItem } from '../../lib/schemas';
 import { formatTimelinePeriod, timelineKindLabel } from '../../lib/format';
-import { linkLabel, sortLinks } from '../../lib/links';
+import { sortLinks, linkLabel } from '../../lib/links';
 import Section from '../common/Section.astro';
+import Badge from '../ui/Badge.astro';
 import Github from '../icons/Github.astro';
 import Zenn from '../icons/Zenn.astro';
 import Note from '../icons/Note.astro';
@@ -24,39 +25,58 @@ const ICONS = {
 };
 ---
 
-<Section id="timeline" label="Timeline">
-  <ol class="mt-6 space-y-6 border-l border-zinc-200 pl-6 dark:border-zinc-800">
+<Section
+  id="timeline"
+  eyebrow="03 · Timeline"
+  label="Timeline"
+  description="学歴・研究・開発・登壇などの歩みを新しい順に整理しています。"
+>
+  <ol class="space-y-3 border-l border-zinc-200 pl-6 dark:border-zinc-800">
     {items.map((item) => (
-      <li>
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">
-          <time datetime={item.period.start}>
-            {formatTimelinePeriod(item.period)}
-          </time>
-          {' · '}
-          <span>{timelineKindLabel(item.kind)}</span>
-        </p>
-        <h3 class="text-base font-semibold">{item.title}</h3>
-        {item.org && (
-          <p class="text-sm text-zinc-500 dark:text-zinc-400">{item.org}</p>
-        )}
-        {item.links.length > 0 && (
-          <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {sortLinks(item.links).map((link) => {
-              const Icon = ICONS[link.media];
-              return (
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
-                >
-                  <Icon class="size-3.5" />
-                  {link.label ?? linkLabel(link.media)}
-                </a>
-              );
-            })}
-          </p>
-        )}
+      <li class="group relative rounded-xl border border-transparent px-4 py-3.5 transition-colors duration-150 hover:border-indigo-200/80 hover:bg-white hover:shadow-2xs focus-within:border-indigo-300/80 focus-within:bg-white dark:hover:border-indigo-500/35 dark:hover:bg-zinc-900/75 dark:focus-within:border-indigo-500/40 dark:focus-within:bg-zinc-900/75">
+        <span
+          aria-hidden="true"
+          class="absolute top-5 -left-[29px] size-2.5 rounded-full border-2 border-zinc-50 bg-indigo-600 transition-colors duration-150 group-hover:ring-4 group-hover:ring-indigo-500/20 group-focus-within:ring-4 group-focus-within:ring-indigo-500/20 dark:border-zinc-950 dark:bg-indigo-400"
+        ></span>
+        <div class="grid gap-1.5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+          <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
+            <time
+              datetime={item.period.start}
+              class="font-mono text-xs font-medium text-zinc-500 tabular-nums dark:text-zinc-400"
+            >
+              {formatTimelinePeriod(item.period)}
+            </time>
+            <Badge variant="subtle">{timelineKindLabel(item.kind)}</Badge>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-950 transition-colors duration-150 group-hover:text-indigo-700 sm:text-base dark:text-zinc-50 dark:group-hover:text-indigo-300">
+              {item.title}
+            </h3>
+            {item.org && (
+              <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+                {item.org}
+              </p>
+            )}
+            {item.links.length > 0 && (
+              <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium">
+                {sortLinks(item.links).map((link) => {
+                  const Icon = ICONS[link.media];
+                  return (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 rounded px-1 py-0.5 text-indigo-600 transition-colors duration-150 hover:bg-indigo-50 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400 dark:hover:bg-indigo-500/15"
+                    >
+                      <Icon class="size-3.5" />
+                      {link.label ?? linkLabel(link.media)}
+                    </a>
+                  );
+                })}
+              </p>
+            )}
+          </div>
+        </div>
       </li>
     ))}
   </ol>

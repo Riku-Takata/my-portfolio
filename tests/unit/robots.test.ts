@@ -20,4 +20,11 @@ describe('buildRobotsTxt', () => {
       'User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap-index.xml\n',
     );
   });
+
+  it('allowIndex=false のときは Disallow: / のみで Sitemap を出さない', () => {
+    const preview = buildRobotsTxt('https://preview.example.com', {
+      allowIndex: false,
+    });
+    expect(preview).toBe('User-agent: *\nDisallow: /\n');
+  });
 });

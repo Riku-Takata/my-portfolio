@@ -6,10 +6,15 @@ import ProjectCard from '../ui/ProjectCard.astro';
 const projects = loadFeaturedProjects();
 ---
 
-<Section id="projects" label="Featured Projects">
-  <div class="mt-6 flex flex-col gap-6">
-    {projects.map((project) => (
-      <ProjectCard project={project} />
+<Section
+  id="projects"
+  eyebrow="01 · Featured Projects"
+  label="Featured Projects"
+  description="課題設定から設計・実装・検証までを一貫して担当した代表プロジェクトです。"
+>
+  <div class="flex flex-col gap-6">
+    {projects.map((project, index) => (
+      <ProjectCard project={project} index={index} />
     ))}
   </div>
 </Section>

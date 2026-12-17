@@ -45,8 +45,8 @@ describe('AC-15: projects.ts', () => {
 });
 
 describe('AC-16: timeline.ts', () => {
-  it('timeline が export されていて要素は 1 件', () => {
-    expect(timeline).toHaveLength(1);
+  it('timeline が export されていて 1 件以上の要素を持つ', () => {
+    expect(timeline.length).toBeGreaterThanOrEqual(1);
   });
 
   it('ファイルに TODO(content) が含まれる', () => {
@@ -165,10 +165,13 @@ describe('AC-21〜AC-25: content.ts の読み出し関数とソート', () => {
     ]);
   });
 
-  it('AC-24: loadTimeline が 1 件を返す', () => {
+  it('AC-24: loadTimeline が period.start の新しい順で全件を返す', () => {
     const loaded = loadTimeline();
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0].kind).toBe('education');
+    expect(loaded).toHaveLength(timeline.length);
+    expect(loaded.length).toBeGreaterThanOrEqual(1);
+    for (let i = 1; i < loaded.length; i++) {
+      expect(loaded[i - 1].period.start >= loaded[i].period.start).toBe(true);
+    }
   });
 
   it('AC-25: loadProfile が resume.profile と等しい値を返す', () => {

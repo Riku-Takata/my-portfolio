@@ -2,45 +2,44 @@
 import type { Article, Profile } from '../../lib/schemas';
 import { buildArticleRows } from '../../lib/articles';
 import Section from '../common/Section.astro';
-import Badge from '../ui/Badge.astro';
+import ArticleCard from '../ui/ArticleCard.astro';
 import LinkButton from '../ui/LinkButton.astro';
 
 interface Props {
   zenn: Article[];
   note: Article[];
   links: Pick<Profile['links'], 'zenn' | 'note'>;
+  maxTotal?: number;
 }
 
-const { zenn, note, links } = Astro.props;
-const rows = buildArticleRows(zenn, note);
+const { zenn, note, links, maxTotal } = Astro.props;
+const rows = buildArticleRows(zenn, note, maxTotal);
 ---
 
-<Section id="articles" label="Articles & Logs">
-  {rows.length > 0 && (
-    <ol class="mt-4 space-y-2">
-      {rows.map((r) => (
-        <li class="flex flex-wrap items-baseline gap-3 text-sm">
-          <Badge>{r.badge}</Badge>{' '}
-          <time
-            datetime={r.datetime}
-            class="shrink-0 text-zinc-500 dark:text-zinc-400"
-          >
-            {r.date}
-          </time>{' '}
-          <a
-            href={r.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-indigo-600 transition-colors duration-150 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
-          >
-            {r.title}
-          </a>
-        </li>
+<Section
+  id="articles"
+  eyebrow="04 · Articles & Logs"
+  label="Articles & Logs"
+  description="Zenn の技術解説と note の開発・設計ログから厳選した記事を新しい順にまとめています。"
+  muted
+>
+  {rows.length > 0 ? (
+    <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {rows.map((row) => (
+        <ArticleCard article={row} />
       ))}
     </ol>
+  ) : (
+    <div class="rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-6 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
+      最新の記事一覧は Zenn・note の各ページからご覧いただけます。
+    </div>
   )}
-  <div class="mt-6 flex flex-wrap gap-2">
-    <LinkButton href={links.zenn}>Zenn の記事一覧 →</LinkButton>
-    <LinkButton href={links.note}>note の記事一覧 →</LinkButton>
+  <div class="mt-7 flex flex-wrap gap-3">
+    <LinkButton href={links.zenn} variant="secondary">
+      Zenn の記事一覧 →
+    </LinkButton>
+    <LinkButton href={links.note} variant="secondary">
+      note の記事一覧 →
+    </LinkButton>
   </div>
 </Section>

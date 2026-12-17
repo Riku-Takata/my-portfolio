@@ -4,14 +4,44 @@ import Container from './Container.astro';
 interface Props {
   id: string;
   label: string;
+  eyebrow?: string;
+  description?: string;
+  muted?: boolean;
 }
 
-const { id, label } = Astro.props;
+const { id, label, eyebrow, description, muted = false } = Astro.props;
+const hasAction = Astro.slots.has('action');
 ---
 
-<section id={id} class="py-12">
+<section
+  id={id}
+  class={`border-t border-zinc-200/80 py-16 sm:py-20 dark:border-zinc-800/80 ${
+    muted ? 'bg-zinc-100/50 dark:bg-zinc-900/25' : ''
+  }`}
+>
   <Container>
-    <h2 class="mb-6 text-lg font-semibold">{label}</h2>
+    <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        {eyebrow && (
+          <p class="font-mono text-xs font-medium tracking-wider text-indigo-600 uppercase dark:text-indigo-400">
+            {eyebrow}
+          </p>
+        )}
+        <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
+          {label}
+        </h2>
+        {description && (
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+            {description}
+          </p>
+        )}
+      </div>
+      {hasAction && (
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <slot name="action" />
+        </div>
+      )}
+    </div>
     <slot />
   </Container>
 </section>

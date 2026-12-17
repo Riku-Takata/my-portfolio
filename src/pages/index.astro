@@ -2,21 +2,52 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildPersonJsonLd } from '../lib/jsonld';
 import Hero from '../components/sections/Hero.astro';
-import About from '../components/sections/About.astro';
 import ProjectsList from '../components/sections/ProjectsList.astro';
+import About from '../components/sections/About.astro';
 import Timeline from '../components/sections/Timeline.astro';
 import Articles from '../components/sections/Articles.astro';
 import { fetchLatestArticles } from '../lib/zenn';
 import { fetchLatestNotes } from '../lib/note';
+import {
+  isPlaceholderNoteRssUrl,
+  resolveNoteRssUrl,
+} from '../lib/articles-filter';
+import { articlesConfig } from '../content/articles-filter';
 import { resume } from '../content/resume';
-import { loadProfile, loadTimeline } from '../lib/content';
+import { ZENN_USERNAME } from '../lib/site';
+import {
+  loadFeaturedProjects,
+  loadProfile,
+  loadTimeline,
+} from '../lib/content';
 
 const profile = loadProfile();
+const featuredProjects = loadFeaturedProjects();
+const timelineItems = loadTimeline();
 const { nameJa, nameEn } = resume.profile;
+const noteRssUrl = resolveNoteRssUrl(
+  profile.links.note,
+  articlesConfig.noteRssUrl,
+  process.env.NOTE_RSS_URL,
+);
 const [zennArticles, noteArticles] = await Promise.all([
-  fetchLatestArticles(),
-  fetchLatestNotes(),
+  fetchLatestArticles(
+    ZENN_USERNAME,
+    articlesConfig.maxPerSource,
+    articlesConfig.filters.zenn,
+  ),
+  isPlaceholderNoteRssUrl(noteRssUrl)
+    ? Promise.resolve([])
+    : fetchLatestNotes(
+        noteRssUrl,
+        articlesConfig.maxPerSource,
+        articlesConfig.filters.note,
+      ),
 ]);
+const displayedArticlesCount = Math.min(
+  zennArticles.length + noteArticles.length,
+  articlesConfig.maxTotal,
+);
 ---
 <BaseLayout
   title={`${nameJa} (${nameEn}) | Portfolio`}
@@ -25,19 +56,28 @@ const [zennArticles, noteArticles] = await Promise.all([
   type="website"
   jsonLd={buildPersonJsonLd()}
 >
-  <main class="pb-16">
-    <Hero profile={profile} />
+  <main>
+    <Hero
+      profile={profile}
+      counts={{
+        projects: featuredProjects.length,
+        domains: resume.domains.length,
+        timeline: timelineItems.length,
+        articles: displayedArticlesCount,
+      }}
+    />
+    <ProjectsList />
     <About
       domains={resume.domains}
       mediaPolicy={resume.mediaPolicy}
       links={profile.links}
     />
-    <ProjectsList />
-    <Timeline items={loadTimeline()} />
+    <Timeline items={timelineItems} />
     <Articles
       zenn={zennArticles}
       note={noteArticles}
       links={profile.links}
+      maxTotal={articlesConfig.maxTotal}
     />
   </main>
 </BaseLayout>

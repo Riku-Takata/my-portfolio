@@ -1,5 +1,29 @@
 # ポートフォリオサイト
 
+## Zenn・note 連携と記事フィルタリング
+
+- **Zenn**: `src/lib/site.ts` の `ZENN_USERNAME` から最新記事を取得し、絵文字・記事タイプ・読了目安時間つきの 16:9 サムネイルカードとして表示します。
+- **note**: RSS から見出し画像（`<media:thumbnail>`）と本文抜粋を取得して 16:9 サムネイルカードとして表示します。
+- **AI 記事との分離・フィルタリング** (`src/content/articles-filter.ts`):
+  1. **マガジン RSS 連携（推奨）**: `articlesConfig.noteRssUrl`（または環境変数 `NOTE_RSS_URL`）に `https://note.com/<ID>/m/<マガジンID>/rss` を指定すると、指定マガジンの記事だけを表示できます（末尾 `/rss` 省略可）。
+  2. **ルールフィルタ**: `filters.note` / `filters.zenn` で `includeKeywords`・`excludeKeywords`・`excludeUrls`・`allowedCategories` を設定できます。
+
+## 環境構成（本番 / 開発プレビュー）
+
+本番環境と開発・プレビュー環境をブランチおよびビルド環境変数で分離しています。
+
+| 環境 | ブランチ | 判定条件 | 検索エンジン対策 | 画面表示 |
+| ---- | -------- | -------- | ---------------- | -------- |
+| **本番 (Production)** | `main` | `VERCEL_ENV=production`（既定の `npm run build`） | `robots.txt` で `Allow: /` + `Sitemap`、`noindex` なし | バナー非表示 |
+| **開発・プレビュー (Preview)** | `renewal` / 各 PR ブランチ | `VERCEL_ENV=preview` または `SITE_ENV=preview` | `robots.txt` で `Disallow: /` + `<meta name="robots" content="noindex, nofollow">` | 上部に `PREVIEW` バナーと本番リンクを表示 |
+| **ローカル開発 (Dev)** | 作業ブランチ | `npm run dev`（または `SITE_ENV=development`） | `Disallow: /` + `noindex, nofollow` | 上部に `DEV` バナーを表示 |
+
+### 運用フロー
+
+1. 作業ブランチから `renewal` へ PR を作成し、Vercel Preview URL（`PREVIEW` バナー付き・検索非公開）で見た目と文言を確認する。
+2. 本番反映前に `npm run check:release` を実行して `TODO(content)` や `public/resume.pdf` を点検する。
+3. `renewal` から `main` へ PR をマージして本番デプロイする。
+
 ## 概要
 
 Astro(`output: 'static'`)で作る静的なハブ型サイトです。トップページからプロジェクトや記事の一次情報に案内します。クライアントの JavaScript は出しません(Zero-JS)。例外は Vercel Analytics(`@vercel/analytics/astro`)だけです。JSON-LD は実行されないので例外に数えません。Zenn の記事はビルドのときに取得します。

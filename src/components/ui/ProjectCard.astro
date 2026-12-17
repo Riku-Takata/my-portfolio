@@ -1,6 +1,6 @@
 ---
 import type { ProjectEntry } from '../../lib/schemas';
-import { formatExperiencePeriod } from '../../lib/format';
+import { formatTimelinePeriod } from '../../lib/format';
 import { sortLinks, linkLabel } from '../../lib/links';
 import Badge from './Badge.astro';
 import LinkButton from './LinkButton.astro';
@@ -9,36 +9,72 @@ import ExternalLink from '../icons/ExternalLink.astro';
 
 interface Props {
   project: ProjectEntry;
+  index: number;
 }
 
-const { project } = Astro.props;
-const periodText = formatExperiencePeriod(project.context.period);
+const { project, index } = Astro.props;
+const periodText = formatTimelinePeriod(project.context.period);
 const sortedLinks = sortLinks(project.links);
+const num = String(index + 1).padStart(2, '0');
 ---
 
-<article class="rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-  <div class="flex flex-wrap items-center gap-2">
-    <Badge>{project.context.label}</Badge>
-    <span class="text-sm text-zinc-500 dark:text-zinc-400">{periodText}</span>
-  </div>
-  <h3 class="mt-3 text-base font-semibold">{project.title}</h3>
-  <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{project.summary}</p>
-  <p class="mt-3 border-l-2 border-zinc-300 pl-3 text-sm font-medium dark:border-zinc-700">
-    {project.highlight}
-  </p>
-  <div class="mt-3 flex flex-wrap gap-1.5">
-    {project.techStack.map((t) => (
-      <Badge>{t}</Badge>
-    ))}
-  </div>
-  {sortedLinks.length > 0 && (
-    <div class="mt-4 flex flex-wrap gap-2">
-      {sortedLinks.map((link) => (
-        <LinkButton href={link.url}>
-          {link.media === 'github' ? <Github /> : <ExternalLink />}
-          <span>{link.label ?? linkLabel(link.media)}</span>
-        </LinkButton>
-      ))}
+<article class="group relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs transition-colors duration-150 hover:border-indigo-400 hover:shadow-md focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900/75 dark:hover:border-indigo-400/80 dark:focus-within:border-indigo-400">
+  <span
+    aria-hidden="true"
+    class="block h-0.5 w-full bg-transparent transition-colors duration-150 group-hover:bg-indigo-600 group-focus-within:bg-indigo-600 dark:group-hover:bg-indigo-400 dark:group-focus-within:bg-indigo-400"
+  ></span>
+
+  <div class="p-5 sm:p-7">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+          PROJECT {num}
+        </span>
+        <Badge variant="accent">{project.context.label}</Badge>
+        <span class="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+          {periodText}
+        </span>
+      </div>
     </div>
-  )}
+
+    <div class="mt-4 grid gap-6 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-7">
+        <h3 class="text-lg font-bold tracking-tight text-pretty text-zinc-950 sm:text-xl dark:text-zinc-50">
+          {project.title}
+        </h3>
+
+        <p class="mt-2.5 text-sm leading-relaxed text-pretty text-zinc-600 sm:text-[15px] dark:text-zinc-300">
+          {project.summary}
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {project.techStack.map((t) => (
+            <Badge>{t}</Badge>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-4 transition-colors duration-150 group-hover:border-indigo-300/90 group-hover:bg-indigo-50/90 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:group-hover:border-indigo-500/40 dark:group-hover:bg-indigo-950/45">
+          <p class="font-mono text-[11px] font-semibold tracking-wider text-indigo-700 uppercase dark:text-indigo-300">
+            Key Outcome / Architecture
+          </p>
+          <p class="mt-1.5 text-sm leading-relaxed font-medium text-pretty text-zinc-900 dark:text-zinc-100">
+            {project.highlight}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {sortedLinks.length > 0 && (
+      <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/70 pt-4 dark:border-zinc-800/70">
+        {sortedLinks.map((link) => (
+          <LinkButton href={link.url} variant="secondary">
+            {link.media === 'github' ? <Github /> : <ExternalLink />}
+            <span>{link.label ?? linkLabel(link.media)}</span>
+          </LinkButton>
+        ))}
+      </div>
+    )}
+  </div>
 </article>

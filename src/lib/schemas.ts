@@ -33,6 +33,9 @@ export const zennArticleSchema = z.object({
   published_at: z.string().refine(isIsoDateTime, {
     message: 'published_at は ISO 8601 の日時にする',
   }),
+  emoji: z.string().optional(),
+  article_type: z.enum(['tech', 'idea']).optional(),
+  body_letters_count: z.number().int().nonnegative().optional(),
 });
 
 // レスポンス全体の形だけを見る。記事単位の検証は zennArticleSchema で行う
@@ -95,6 +98,11 @@ export const articleSchema = z.object({
   publishedAt: z.string().refine(isIsoDateTime, {
     message: 'publishedAt は ISO 8601 の日時にする',
   }),
+  thumbnailUrl: httpsUrl.optional(),
+  emoji: z.string().optional(),
+  category: z.string().optional(),
+  excerpt: z.string().optional(),
+  readingMinutes: z.number().int().positive().optional(),
 });
 export type Article = z.infer<typeof articleSchema>;
 

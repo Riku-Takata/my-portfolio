@@ -26,10 +26,11 @@ export const resume = {
     nameJa: '高田 莉玖',
     nameEn: 'Riku Takata',
     affiliation: 'Toyama Prefecture University | Product Engineer',
-    // TODO(content): 仮のタグ。コア領域のタグ(3〜4個)に書き換える
-    coreTags: ['仮のタグ1', '仮のタグ2', '仮のタグ3'],
-    // TODO(content): 仮の概要。トップの meta description と OGP に使う文章に書き換える(120文字以内)
-    summary: '仮の概要です。',
+    // TODO(content): 仮のタグ。公開前にコア領域のタグ(3〜4個)を最終調整する
+    coreTags: ['Product Engineering', 'Satellite InSAR', 'AI / RAG Systems'],
+    // TODO(content): 仮の概要。公開前に最終文言へ調整する(120文字以内)
+    summary:
+      'Web プロダクト開発と衛星 InSAR 解析・RAG 検索基盤の設計に取り組むエンジニア。設計の背景と技術選定の記録を公開しています。',
     links: {
       github: 'https://github.com/Riku-Takata',
       zenn: 'https://zenn.dev/riku_takata',
@@ -42,10 +43,20 @@ export const resume = {
       resumePdf: '/resume.pdf',
     },
   },
-  // TODO(content): 仮の専門領域。2〜4個に書き換える
+  // TODO(content): 仮の専門領域。公開前に実際の専門領域・キーワードへ最終調整する
   domains: [
-    { title: '仮の領域1', description: '仮の説明です。', keywords: [] },
-    { title: '仮の領域2', description: '仮の説明です。', keywords: [] },
+    {
+      title: 'Web プロダクト・AI 基盤',
+      description:
+        'TypeScript と Python を軸に、RAG 検索や業務ツールを設計から運用まで一貫して構築しています。',
+      keywords: ['TypeScript', 'Next.js', 'Python', 'RAG / LLM'],
+    },
+    {
+      title: '衛星データ解析・地理空間',
+      description:
+        'SAR 衛星の干渉解析（InSAR）と GIS を組み合わせ、広域の地表変動を可視化する解析基盤を研究しています。',
+      keywords: ['Satellite InSAR', 'GDAL', 'GIS', 'Python'],
+    },
   ],
   mediaPolicy: [
     {
