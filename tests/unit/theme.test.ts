@@ -27,9 +27,8 @@ const ICONS = ['Github', 'X', 'Mail', 'FileText', 'ArrowRight', 'ExternalLink'];
 const iconSrc = (n: string) => read(`src/components/icons/${n}.astro`);
 
 describe('global.css', () => {
-  it('tailwindcss と typography を読み込む', () => {
+  it('tailwindcss を読み込む', () => {
     expect(css).toMatch(/@import\s+['"]tailwindcss['"];/);
-    expect(css).toMatch(/@plugin\s+['"]@tailwindcss\/typography['"];/);
   });
 
   const theme = css.match(/@theme\s*\{([^}]*)\}/)?.[1] ?? '';
@@ -122,7 +121,6 @@ describe('package.json', () => {
     const need = [
       '@fontsource-variable/geist',
       '@fontsource-variable/jetbrains-mono',
-      '@tailwindcss/typography',
     ];
     expect(need.filter((n) => !deps.includes(n))).toEqual([]);
     const rootPkg = lock.packages[''];

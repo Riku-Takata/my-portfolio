@@ -1,25 +1,9 @@
 ---
-import type { ImageMetadata } from 'astro';
-import { getCollection } from 'astro:content';
 import { loadFeaturedProjects } from '../../lib/content';
 import Section from '../common/Section.astro';
 import ProjectCard from '../ui/ProjectCard.astro';
 
 const projects = loadFeaturedProjects();
-const detailEntries = await getCollection('projects');
-const detailIds = new Set(detailEntries.map((entry) => entry.id));
-
-const diagramModules = import.meta.glob<{ default: ImageMetadata }>(
-  '../../assets/diagrams/*-architecture.svg',
-  { eager: true },
-);
-const diagramById = new Map<string, ImageMetadata>();
-for (const [filePath, mod] of Object.entries(diagramModules)) {
-  const match = filePath.match(/([^/]+)-architecture\.svg$/);
-  if (match) {
-    diagramById.set(match[1], mod.default);
-  }
-}
 ---
 
 <Section
@@ -30,14 +14,7 @@ for (const [filePath, mod] of Object.entries(diagramModules)) {
 >
   <div class="flex flex-col gap-6">
     {projects.map((project, index) => (
-      <ProjectCard
-        project={project}
-        index={index}
-        detailHref={
-          detailIds.has(project.id) ? `/projects/${project.id}/` : undefined
-        }
-        diagram={diagramById.get(project.id)}
-      />
+      <ProjectCard project={project} index={index} />
     ))}
   </div>
 </Section>

@@ -1,5 +1,4 @@
 ---
-import type { ImageMetadata } from 'astro';
 import type { ProjectEntry } from '../../lib/schemas';
 import { formatTimelinePeriod } from '../../lib/format';
 import { sortLinks, linkLabel } from '../../lib/links';
@@ -7,16 +6,13 @@ import Badge from './Badge.astro';
 import LinkButton from './LinkButton.astro';
 import Github from '../icons/Github.astro';
 import ExternalLink from '../icons/ExternalLink.astro';
-import ArrowRight from '../icons/ArrowRight.astro';
 
 interface Props {
   project: ProjectEntry;
   index: number;
-  detailHref?: string;
-  diagram?: ImageMetadata;
 }
 
-const { project, index, detailHref, diagram } = Astro.props;
+const { project, index } = Astro.props;
 const periodText = formatTimelinePeriod(project.context.period);
 const sortedLinks = sortLinks(project.links);
 const num = String(index + 1).padStart(2, '0');
@@ -44,16 +40,7 @@ const num = String(index + 1).padStart(2, '0');
     <div class="mt-4 grid gap-6 lg:grid-cols-12 lg:items-start">
       <div class="lg:col-span-7">
         <h3 class="text-lg font-bold tracking-tight text-pretty text-zinc-950 sm:text-xl dark:text-zinc-50">
-          {detailHref ? (
-            <a
-              href={detailHref}
-              class="transition-colors duration-150 group-hover:text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:group-hover:text-indigo-300"
-            >
-              {project.title}
-            </a>
-          ) : (
-            project.title
-          )}
+          {project.title}
         </h3>
 
         <p class="mt-2.5 text-sm leading-relaxed text-pretty text-zinc-600 sm:text-[15px] dark:text-zinc-300">
@@ -79,37 +66,8 @@ const num = String(index + 1).padStart(2, '0');
       </div>
     </div>
 
-    {diagram && (
-      <div class="mt-6 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 transition-colors duration-150 group-hover:border-indigo-200/80 sm:p-4 dark:border-zinc-800 dark:bg-zinc-950/60 dark:group-hover:border-indigo-500/30">
-        <div class="mb-2.5 flex items-center justify-between gap-2">
-          <p class="font-mono text-[11px] font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-            System Architecture Flow
-          </p>
-          <span class="shrink-0 font-mono text-[11px] whitespace-nowrap text-zinc-400 sm:hidden dark:text-zinc-500">
-            横スクロール可 →
-          </span>
-        </div>
-        <div class="overflow-x-auto">
-          <img
-            src={diagram.src}
-            width={diagram.width}
-            height={diagram.height}
-            alt={`${project.title} のアーキテクチャ図`}
-            loading="lazy"
-            class="h-auto w-full min-w-[620px] rounded-lg bg-white p-3 dark:bg-zinc-900"
-          />
-        </div>
-      </div>
-    )}
-
-    {(detailHref || sortedLinks.length > 0) && (
+    {sortedLinks.length > 0 && (
       <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/70 pt-4 dark:border-zinc-800/70">
-        {detailHref && (
-          <LinkButton href={detailHref} variant="primary">
-            技術解説・設計を読む
-            <ArrowRight />
-          </LinkButton>
-        )}
         {sortedLinks.map((link) => (
           <LinkButton href={link.url} variant="secondary">
             {link.media === 'github' ? <Github /> : <ExternalLink />}
